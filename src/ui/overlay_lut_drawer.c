@@ -1201,7 +1201,7 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
     }
 
     /* Pildora sobria V4 cuando se apaga PP automaticamente al elegir LUT */
-    s_drw.pp_toast = lv_obj_create(s_drw.win);
+    s_drw.pp_toast = lv_obj_create(scr);
     lv_obj_set_pos(s_drw.pp_toast, 210, 12);
     lv_obj_set_size(s_drw.pp_toast, 240, 34);
     lv_obj_set_style_bg_color(s_drw.pp_toast, ZVP_COLOR_M1_CANVAS, 0);
@@ -1534,6 +1534,10 @@ void zvp_ui_overlay_lut_drawer_sync(zvp_ui_t *ui, zvp_runtime_t *rt, bool open)
         set_obj_hidden(s_drw.btn_fav_float, true);
         set_obj_hidden(s_drw.fine_dock, true);
         set_obj_hidden(s_drw.ruler_bar, true);
+        if (s_drw.pp_toast) {
+            s_drw.pp_toast_until_ms = 0u;
+            set_obj_hidden(s_drw.pp_toast, true);
+        }
         return;
     }
 
