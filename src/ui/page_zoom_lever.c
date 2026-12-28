@@ -482,6 +482,7 @@ static void control_build(zvp_ui_t *ui, lv_obj_t *page)
                                              ZVP_TR("左缘内滑呼出滤镜", "Deslizar desde izq", "Vuốt từ trái", "左端から内へスワイプ", "ปัดจากขอบซ้าย", "Geser dari kiri", "左緣內滑撥出濾鏡"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(ed_sub, 12, bot_sub_y);
+        lv_obj_add_flag(ed_sub, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(ed_sub, bot_w - 20);
         lv_label_set_long_mode(ed_sub, LV_LABEL_LONG_CLIP);
         s_ctrl.bot_cards[s_ctrl.bot_cnt++] = s_ctrl.card_edge;
@@ -538,6 +539,7 @@ static void control_build(zvp_ui_t *ui, lv_obj_t *page)
                                                    ZVP_TR("点滑操作原厂菜单", "Tactil en menu Sony", "Chạm menu gốc", "純正メニューをタッチ操作", "แตะเมนูเดิมได้", "Sentuh menu asli", "點滑操作原廠選單"),
                                                    &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(s_ctrl.lbl_mtouch_desc, 12, bot_sub_y);
+        lv_obj_add_flag(s_ctrl.lbl_mtouch_desc, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(s_ctrl.lbl_mtouch_desc, bot_w - 20);
         lv_label_set_long_mode(s_ctrl.lbl_mtouch_desc, LV_LABEL_LONG_CLIP);
         s_ctrl.bot_cards[s_ctrl.bot_cnt++] = s_ctrl.card_mtouch;

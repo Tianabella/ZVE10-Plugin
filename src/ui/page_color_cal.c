@@ -706,11 +706,13 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_pos(s_disp.lbl_cal_desc, 12, 54);
         lv_obj_set_width(s_disp.lbl_cal_desc, desc_w);
         lv_label_set_long_mode(s_disp.lbl_cal_desc, LV_LABEL_LONG_WRAP);
+        lv_obj_add_flag(s_disp.lbl_cal_desc, LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_t *cal_go = zvp_ui_make_label(s_disp.card_cal,
                                              ZVP_TR("进入工作台 >", "Ajustar >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(cal_go, 12, top_h - 34);
+        lv_obj_add_flag(cal_go, LV_OBJ_FLAG_HIDDEN);
         s_disp.top_cards[s_disp.top_cnt++] = s_disp.card_cal;
         top_col++;
     }
@@ -748,11 +750,13 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_pos(s_disp.lbl_aspect_desc, 12, 54);
         lv_obj_set_width(s_disp.lbl_aspect_desc, desc_w);
         lv_label_set_long_mode(s_disp.lbl_aspect_desc, LV_LABEL_LONG_WRAP);
+        lv_obj_add_flag(s_disp.lbl_aspect_desc, LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_t *asp_go = zvp_ui_make_label(s_disp.card_aspect,
                                              ZVP_TR("进入工作台 >", "Ajustar >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(asp_go, 12, top_h - 34);
+        lv_obj_add_flag(asp_go, LV_OBJ_FLAG_HIDDEN);
         s_disp.top_cards[s_disp.top_cnt++] = s_disp.card_aspect;
         top_col++;
     }
@@ -828,6 +832,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
                                               ZVP_TR("点击选择模式", "Toca para elegir modo", "Chạm để chọn", "タップでモード選択", "แตะเพื่อเลือกโหมด", "Ketuk pilih mode", "點選選擇模式"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(mon_sub, 14, bot_h - 40);
+        lv_obj_add_flag(mon_sub, LV_OBJ_FLAG_HIDDEN);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_monitor;
         bot_col++;
     }
@@ -853,6 +858,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
                                               ZVP_TR("支持 Fn 长按呼出", "Mantener Fn al grabar", "Giữ Fn để mở", "撮影中にFn長押し", "กด Fn ค้างขณะถ่าย", "Tahan Fn saat motret", "支援 Fn 長按撥出"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(pal_sub, 14, bot_h - 40);
+        lv_obj_add_flag(pal_sub, LV_OBJ_FLAG_HIDDEN);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_palette;
         bot_col++;
     }
@@ -878,6 +884,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
                                               ZVP_TR("回放标记合焦点", "Ver punto de enfoque", "Hiện điểm nét", "再生時に合焦点を表示", "แสดงจุดโฟกัสตอนดูภาพ", "Tandai titik fokus", "重播標記合焦點"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(pbf_sub, 14, bot_h - 40);
+        lv_obj_add_flag(pbf_sub, LV_OBJ_FLAG_HIDDEN);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_pbfocus;
         bot_col++;
     }

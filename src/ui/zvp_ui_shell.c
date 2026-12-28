@@ -33,10 +33,19 @@ static bool s_submode = false;
 static zvp_ui_page_t s_vis_pages[ZVP_PAGE_COUNT];
 static int s_vis_page_cnt = 0;
 
-/* Modal global de ayuda [?] a pantalla completa (640x428) */
+/* Modal global de ayuda [?] estructurado en 4 tarjetas limpias sin scroll (640x428) */
 static lv_obj_t *s_help_modal = NULL;
 static lv_obj_t *s_help_title = NULL;
-static lv_obj_t *s_help_body = NULL;
+static lv_obj_t *s_help_cards[4] = {NULL, NULL, NULL, NULL};
+static lv_obj_t *s_help_icos[4]  = {NULL, NULL, NULL, NULL};
+static lv_obj_t *s_help_hdrs[4]  = {NULL, NULL, NULL, NULL};
+static lv_obj_t *s_help_descs[4] = {NULL, NULL, NULL, NULL};
+
+typedef struct {
+    const char *ico;
+    const char *title;
+    const char *desc;
+} zvp_help_row_t;
 
 static const char *help_title_for_page(zvp_ui_page_t page)
 {
@@ -50,36 +59,40 @@ static const char *help_title_for_page(zvp_ui_page_t page)
     }
 }
 
-static const char *help_text_for_page(zvp_ui_page_t page)
+static int help_rows_for_page(zvp_ui_page_t page, zvp_help_row_t out[4])
 {
     switch (page) {
         case ZVP_PAGE_DISPLAY:
-            return "Calib. LCD: ajusta color y brillo solo en la pantalla trasera (no afecta archivos).\n\n"
-                   "Aspecto: activa guias y mascaras (2.39:1, 9:16, tercios) sobre el visor.\n\n"
-                   "Monitor LUT / Falso Color: previsualiza S-Log/HLG corregido o mapa de exposicion.\n\n"
-                   "Panel Color / Cuadro Foco: mantiene Fn para ajustar tono en vivo y muestra punto AF al revisar fotos.";
+            out[0] = (zvp_help_row_t){ZVP_MICO_CAL,     "Calib. LCD",              "Ajusta color, gamma y brillo solo en la pantalla trasera (cero efecto en archivos)."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_ASPECT,  "Aspecto y Guias",         "Superpone marcos 2.39:1, 9:16, 4:5 o tercios sobre el visor en vivo."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_MON_LUT, "Monitor LUT / Falso Color","Corrige S-Log/HLG solo en pantalla o muestra mapa de exposicion en vivo."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Panel Color / Cuadro Foco","Mantener Fn abre el panel 2D de tono; Cuadro Foco marca el punto AF en fotos."};
+            return 4;
         case ZVP_PAGE_IMAGING:
-            return "Muestreo Video: sube 4K a 150M (reproduce en camara) o activa 1080p 10-bit 4:2:2 / Binning sin recorte.\n\n"
-                   "Bloqueo Rec: congela AWB y/o AE al pulsar REC y los libera al detener.\n\n"
-                   "Metadatos: guarda un .JSON junto a cada MP4 con el perfil y ajuste usado.\n\n"
-                   "Bits RAW / Mejora AWB: configura 12/14 bits en foto RAW y suaviza el balance automatico.";
+            out[0] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Muestreo Video",          "4K 150M (reproduce en camara), 4.9K->HD 10-bit 4:2:2 (PC) o Binning sin recorte."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Bloqueo Rec (AWB / AE)",  "Congela balance de blancos y exposicion al pulsar REC y los libera al parar."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_META,    "Metadatos Video (.JSON)", "Guarda un .JSON junto a cada MP4 con el perfil, WB y bitrate usado (0 I/O en boot)."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_RAW,     "Bits RAW / Mejora AWB",   "Configura 12/14 bits en foto RAW y ajusta el balance de blancos automatico."};
+            return 4;
         case ZVP_PAGE_TOOLS:
-            return "Doble Exposicion: fusiona 2 fotos dentro de la camara con vista guia en vivo.\n\n"
-                   "1) Elige modo de fusion, opacidad y calidad.\n"
-                   "2) Pulsa Iniciar y toma la foto 1.\n"
-                   "3) Cambia el filtro si quieres y toma la foto 2 para mezclarlas conservando EXIF.";
+            out[0] = (zvp_help_row_t){ZVP_MICO_DEXP,    "Doble Exposicion",        "Fusiona 2 fotos dentro de la camara con vista fantasma en vivo y EXIF intacto."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_CAL,     "Paso 1: Configurar",      "Elige Modo Fusion (Trama/Aclarar/Promedio), Opacidad de guia y Calidad."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Paso 2: Disparar",        "Pulsa Iniciar, toma Foto 1, cambia filtro si quieres y toma Foto 2 para mezclar."};
+            return 3;
         case ZVP_PAGE_CONTROL:
-            return "Palanca Zoom W/T: asigna atajos o el Dial Virtual P/A/S/M a la palanca de zoom.\n\n"
-                   "Tecla C1 / Mantener Fn: elige toque corto o mantener 1s para abrir el menu o filtros.\n\n"
-                   "Saltar Modo S&Q: alterna directo Foto <-> Video sin pasar por S&Q ni cortar Timecode.\n\n"
-                   "Deslizar Izq / Tactil Menu: abre filtros desde el borde izquierdo y activa tactil en el menu Sony.";
+            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Palanca Zoom W / T",      "Asigna 25 atajos (AWB Lock, Peaking, ISO) o el Dial Virtual P/A/S/M."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Tecla C1 / Mantener Fn",  "Define si C1 abre con toque corto o mantener 1s, y la accion al mantener Fn."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Saltar Modo S&Q",         "Alterna directo Foto <-> Video sin pasar por S&Q ni cortar el Timecode."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Gestos y Menu Tactil",    "Desliza desde borde izq para abrir filtros LUT y usa tactil en el menu Sony."};
+            return 4;
         case ZVP_PAGE_SYSTEM:
-            return "Auto Giro 180°: rota controles y tactil al girar la pantalla en modo selfie.\n\n"
-                   "Temperatura: muestra temperatura de cuerpo y bateria arriba a la derecha.\n\n"
-                   "Reset Seguro: toca dos veces para devolver todos los ajustes a fabrica.\n\n"
-                   "Emergencia: sin SD o con archivo ZVP_OFF en la raiz de la SD, la camara inicia 100% original.";
+            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Auto Giro 180°",          "Adapta automaticamente botones y tactil al girar la pantalla en modo selfie."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_SYS,     "Temperatura",             "Muestra temperatura de cuerpo y bateria arriba a la derecha en vivo."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_SYS,     "Reset Seguro",            "Toca 2 veces en 3s para devolver todos los ajustes a fabrica (deja tus LUTs)."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Modo Emergencia SD",      "Sin tarjeta SD o con archivo vacio ZVP_OFF en la raiz, inicia 100% original."};
+            return 4;
         default:
-            return "";
+            return 0;
     }
 }
 
@@ -97,7 +110,19 @@ static void on_help_open_clicked(lv_event_t *e)
     zvp_runtime_t *rt = zvp_runtime_get();
     if (!rt || !s_help_modal) return;
     zvp_ui_set_label_if_changed(s_help_title, help_title_for_page(rt->ui.active_page));
-    zvp_ui_set_label_if_changed(s_help_body, help_text_for_page(rt->ui.active_page));
+    zvp_help_row_t rows[4];
+    int cnt = help_rows_for_page(rt->ui.active_page, rows);
+    for (int i = 0; i < 4; ++i) {
+        if (!s_help_cards[i]) continue;
+        if (i < cnt) {
+            zvp_ui_set_label_if_changed(s_help_icos[i], rows[i].ico);
+            zvp_ui_set_label_if_changed(s_help_hdrs[i], rows[i].title);
+            zvp_ui_set_label_if_changed(s_help_descs[i], rows[i].desc);
+            zvp_ui_set_hidden_if_changed(s_help_cards[i], false);
+        } else {
+            zvp_ui_set_hidden_if_changed(s_help_cards[i], true);
+        }
+    }
     zvp_ui_set_hidden_if_changed(s_help_modal, false);
 }
 
@@ -421,20 +446,36 @@ void zvp_ui_build(zvp_ui_t *ui)
     lv_obj_t *h_cls_lbl = zvp_ui_make_label(h_cls, "Cerrar", &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(h_cls_lbl);
 
-    lv_obj_t *h_card = lv_obj_create(s_help_modal);
-    lv_obj_set_pos(h_card, 16, 70);
-    lv_obj_set_size(h_card, 608, 342);
-    lv_obj_set_style_bg_color(h_card, ZVP_COLOR_M1_CARD, 0);
-    lv_obj_set_style_bg_opa(h_card, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(h_card, 0, 0);
-    lv_obj_set_style_radius(h_card, 10, 0);
-    lv_obj_set_style_pad_all(h_card, 18, 0);
-    lv_obj_add_event_cb(h_card, on_help_close_clicked, LV_EVENT_CLICKED, NULL);
+    for (int i = 0; i < 4; ++i) {
+        lv_obj_t *hc = lv_obj_create(s_help_modal);
+        lv_obj_set_pos(hc, 16, 68 + i * 88);
+        lv_obj_set_size(hc, 608, 80);
+        lv_obj_set_style_bg_color(hc, ZVP_COLOR_M1_CARD, 0);
+        lv_obj_set_style_bg_opa(hc, LV_OPA_COVER, 0);
+        lv_obj_set_style_border_width(hc, 0, 0);
+        lv_obj_set_style_radius(hc, 10, 0);
+        lv_obj_set_style_pad_all(hc, 0, 0);
+        lv_obj_clear_flag(hc, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_event_cb(hc, on_help_close_clicked, LV_EVENT_CLICKED, NULL);
 
-    s_help_body = zvp_ui_make_label(h_card, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB_B1);
-    lv_obj_set_width(s_help_body, 572);
-    lv_label_set_long_mode(s_help_body, LV_LABEL_LONG_WRAP);
-    lv_obj_set_style_text_line_space(s_help_body, 4, 0);
+        lv_obj_t *hic = zvp_ui_make_label(hc, ZVP_MICO_SYS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(hic, 14, 11);
+
+        lv_obj_t *ht = zvp_ui_make_label(hc, "", &zvp_font_zh20, ZVP_COLOR_WHITE);
+        lv_obj_set_pos(ht, 42, 10);
+        lv_obj_set_width(ht, 550);
+        lv_label_set_long_mode(ht, LV_LABEL_LONG_CLIP);
+
+        lv_obj_t *hd = zvp_ui_make_label(hc, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
+        lv_obj_set_pos(hd, 14, 38);
+        lv_obj_set_width(hd, 580);
+        lv_label_set_long_mode(hd, LV_LABEL_LONG_WRAP);
+
+        s_help_cards[i] = hc;
+        s_help_icos[i]  = hic;
+        s_help_hdrs[i]  = ht;
+        s_help_descs[i] = hd;
+    }
 
     /* 独立透明层（透明工作台 / 运行态 HUD / Toast） */
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {

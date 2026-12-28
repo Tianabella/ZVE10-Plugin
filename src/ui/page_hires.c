@@ -1183,6 +1183,7 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
                                                        "กด OK เพื่อตั้งค่า 4.9K / Binning >", "Tekan OK untuk atur sampling & bitrate >", "點選或按 OK 配置 4.9K 超採 / 全幅合併 / 位元速率 >"),
                                           &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
     lv_obj_set_pos(hr_hint, 14, top_hint_y);
+    lv_obj_add_flag(hr_hint, LV_OBJ_FLAG_HIDDEN);
     if (!ZVP_FEAT_CRAW) {
         next_y += top_card_h + top_gap;
     }
@@ -1302,6 +1303,7 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
 
         s_img.lbl_vmeta_desc = zvp_ui_make_label(s_img.card_vmeta, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
         lv_obj_set_pos(s_img.lbl_vmeta_desc, pad_x, desc_y);
+        lv_obj_add_flag(s_img.lbl_vmeta_desc, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(s_img.lbl_vmeta_desc, bot_w - pad_x * 2);
         if (bot_grid2x2) lv_obj_set_style_text_line_space(s_img.lbl_vmeta_desc, -4, 0);
         lv_label_set_long_mode(s_img.lbl_vmeta_desc, LV_LABEL_LONG_WRAP);
@@ -1371,6 +1373,7 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
 
         s_img.lbl_raw_desc = zvp_ui_make_label(s_img.card_raw, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
         lv_obj_set_pos(s_img.lbl_raw_desc, pad_x, desc_y);
+        lv_obj_add_flag(s_img.lbl_raw_desc, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(s_img.lbl_raw_desc, bot_w - pad_x * 2);
         if (bot_grid2x2) lv_obj_set_style_text_line_space(s_img.lbl_raw_desc, -4, 0);
         lv_label_set_long_mode(s_img.lbl_raw_desc, LV_LABEL_LONG_WRAP);
@@ -1402,6 +1405,7 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
 
         s_img.lbl_awb_desc = zvp_ui_make_label(s_img.card_awb, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
         lv_obj_set_pos(s_img.lbl_awb_desc, pad_x, desc_y);
+        lv_obj_add_flag(s_img.lbl_awb_desc, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(s_img.lbl_awb_desc, bot_w - pad_x * 2);
         if (bot_grid2x2) lv_obj_set_style_text_line_space(s_img.lbl_awb_desc, -4, 0);
         lv_label_set_long_mode(s_img.lbl_awb_desc, LV_LABEL_LONG_WRAP);
@@ -1433,6 +1437,7 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
 
         s_img.lbl_reclock_desc = zvp_ui_make_label(s_img.card_reclock, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
         lv_obj_set_pos(s_img.lbl_reclock_desc, pad_x, desc_y);
+        lv_obj_add_flag(s_img.lbl_reclock_desc, LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_width(s_img.lbl_reclock_desc, bot_w - pad_x * 2);
         if (bot_grid2x2) lv_obj_set_style_text_line_space(s_img.lbl_reclock_desc, -4, 0);
         lv_label_set_long_mode(s_img.lbl_reclock_desc, LV_LABEL_LONG_WRAP);

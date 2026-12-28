@@ -179,6 +179,7 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_set_pos(s_sys.lbl_flip_desc, 16, 72);
     lv_obj_set_width(s_sys.lbl_flip_desc, flip_w - 32);
     lv_label_set_long_mode(s_sys.lbl_flip_desc, LV_LABEL_LONG_CLIP);
+    lv_obj_add_flag(s_sys.lbl_flip_desc, LV_OBJ_FLAG_HIDDEN);
 
 #if ZVP_FEAT_WIFI5G
     /* 2. 上排右：5GHz Wi-Fi (中国区) */
@@ -257,6 +258,8 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     /* 4. 底部不可聚焦卡控与开源门禁信息卡 */
     lv_obj_t *info_card = zvp_ui_make_panel(root, 16, ZVP_FEAT_WIFI_SHELL ? 296 : 272, 608, ZVP_FEAT_WIFI_SHELL ? 70 : 88, LV_OPA_COVER);
     lv_obj_set_style_bg_color(info_card, ZVP_COLOR_M1_CARD, 0);
+    lv_obj_set_style_border_width(info_card, 0, 0);
+    lv_obj_set_style_radius(info_card, 10, 0);
     lv_obj_clear_flag(info_card, LV_OBJ_FLAG_CLICKABLE);
 
     s_sys.lbl_gate = zvp_ui_make_label(info_card,
@@ -267,6 +270,7 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
                                               "SD Gate: ทำงาน · วาง B:/ZVP_OFF เพื่อปิดชั่วคราว", "SD Gate: Aktif · Taruh B:/ZVP_OFF untuk matikan plugin", "卡控門禁: 已插卡啟用 · 放置 B:/ZVP_OFF 可臨時禁用外掛"),
                                        &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
     lv_obj_set_pos(s_sys.lbl_gate, 16, 16);
+    lv_obj_add_flag(s_sys.lbl_gate, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_t *lbl_oss = zvp_ui_make_label(info_card,
                                           ZVP_TR("ZVE10-Plugin · 免费开源软件 · 严禁商业倒卖",
@@ -275,11 +279,11 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
                                                  "ZVE10-Plugin · 無料OSS · 商用転売禁止",
                                                  "ZVE10-Plugin · โอเพนซอร์สฟรี · ห้ามจำหน่ายต่อ", "ZVE10-Plugin · Sumber Terbuka Gratis · Dilarang Dijual", "ZVE10-Plugin · 免費開源軟體 · 嚴禁商業倒賣"),
                                           &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
-    lv_obj_set_pos(lbl_oss, 16, 48);
+    lv_obj_set_pos(lbl_oss, 16, 32);
 
     /* Firma discreta: punto tally OnSet (#FF6611) + OnSet Rental */
     lv_obj_t *onset_dot = lv_obj_create(info_card);
-    lv_obj_set_pos(onset_dot, 470, 54);
+    lv_obj_set_pos(onset_dot, 470, 38);
     lv_obj_set_size(onset_dot, 7, 7);
     lv_obj_set_style_bg_color(onset_dot, ZVP_COLOR_FOCUS_AMBER, 0);
     lv_obj_set_style_bg_opa(onset_dot, LV_OPA_COVER, 0);
@@ -287,7 +291,7 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_set_style_radius(onset_dot, LV_RADIUS_CIRCLE, 0);
     lv_obj_clear_flag(onset_dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_t *lbl_onset = zvp_ui_make_label(info_card, "OnSet Rental", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
-    lv_obj_set_pos(lbl_onset, 484, 48);
+    lv_obj_set_pos(lbl_onset, 484, 32);
 }
 
 static void system_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
