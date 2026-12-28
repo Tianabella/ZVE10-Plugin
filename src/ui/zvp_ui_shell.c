@@ -765,6 +765,22 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
 #else
     bool show_awbl = false;
 #endif
+#if ZVP_FEAT_HIRES
+    bool rec_cal = zvp_ui_overlay_rec_cal_active();
+    bool is_movie = false;
+#if ZVP_FEAT_ZOOM_LEVER
+    {
+        zvp_shoot_state_t ss;
+        zvp_bridge_read_shoot_state(&ss);
+        is_movie = ss.valid && ss.movie_mode && !ss.camera_menu && !ss.playback;
+    }
+#endif
+    bool show_rec_time = rec_cal ||
+                         (!show_menu && !show_drawer && !pb_open && is_movie &&
+                          rt->hires.mode != ZVP_HIRES_MODE_OFF);
+#else
+    bool show_rec_time = false;
+#endif
     bool show_status = show_temp || show_awbl;
 
 #if ZVP_FEAT_ASPECT
@@ -790,7 +806,7 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
     bool need_overlay = show_menu || show_drawer || show_mini || show_pal || show_pal_picker ||
                         show_aspect || show_toast || show_pb_focus || show_fb_hud || show_fbrk_hud ||
                         show_dexp_hud || show_dexp_ghost || show_pose || show_status ||
-                        show_lut_badge;
+                        show_rec_time || show_lut_badge;
     static bool s_was_overlay = false;
 
     if (need_overlay || show_dial) {
@@ -802,7 +818,7 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
                 if (show_menu || show_drawer || show_mini || show_pal ||
                     show_aspect || show_toast || show_fb_hud || show_fbrk_hud ||
                     show_dexp_hud || show_dexp_ghost || show_pose || show_status ||
-                    show_lut_badge) {
+                    show_rec_time || show_lut_badge) {
                     zvp_ui_build(ui);
 #if ZVP_FEAT_PB_FOCUS
                 } else if (need_overlay) {
@@ -830,6 +846,9 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
                 zvp_ui_overlay_pb_focus_sync(ui, show_pb_focus, pb_x, pb_y, pb_w, pb_h);
 #endif
                 zvp_ui_overlay_status_sync(ui, show_status, rt);
+#if ZVP_FEAT_HIRES
+                zvp_ui_overlay_rec_sync(ui, show_rec_time, rt);
+#endif
 #if ZVP_FEAT_LUT
                 zvp_ui_overlay_lut_badge_sync(ui, show_lut_badge, rt);
 #endif
@@ -846,6 +865,9 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
                 zvp_ui_overlay_pb_focus_sync(ui, show_pb_focus, pb_x, pb_y, pb_w, pb_h);
 #endif
                 zvp_ui_overlay_status_sync(ui, show_status, rt);
+#if ZVP_FEAT_HIRES
+                zvp_ui_overlay_rec_sync(ui, show_rec_time, rt);
+#endif
 #if ZVP_FEAT_LUT
                 zvp_ui_overlay_lut_badge_sync(ui, show_lut_badge, rt);
 #endif
@@ -940,6 +962,9 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
             zvp_ui_overlay_pb_focus_sync(ui, false, 0, 0, 0, 0);
 #endif
             zvp_ui_overlay_status_sync(ui, false, rt);
+#if ZVP_FEAT_HIRES
+            zvp_ui_overlay_rec_sync(ui, false, rt);
+#endif
 #if ZVP_FEAT_LUT
             zvp_ui_overlay_lut_badge_sync(ui, false, rt);
 #endif
@@ -953,6 +978,9 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
             zvp_ui_overlay_pb_focus_sync(ui, false, 0, 0, 0, 0);
 #endif
             zvp_ui_overlay_status_sync(ui, false, rt);
+#if ZVP_FEAT_HIRES
+            zvp_ui_overlay_rec_sync(ui, false, rt);
+#endif
 #if ZVP_FEAT_LUT
             zvp_ui_overlay_lut_badge_sync(ui, false, rt);
 #endif

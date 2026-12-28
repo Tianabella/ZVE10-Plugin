@@ -366,6 +366,13 @@ void zvp_ui_overlay_pb_focus_sync(zvp_ui_t *ui, bool show, int x, int y, int w, 
 void zvp_ui_overlay_status_build(zvp_ui_t *ui, lv_obj_t *scr);
 void zvp_ui_overlay_status_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt);
 void zvp_ui_overlay_status_sync(zvp_ui_t *ui, bool show, const zvp_runtime_t *rt);
+#if ZVP_FEAT_HIRES
+void zvp_ui_overlay_rec_sync(zvp_ui_t *ui, bool show, const zvp_runtime_t *rt);
+bool zvp_ui_overlay_rec_cal_active(void);
+void zvp_ui_overlay_rec_cal_open(zvp_ui_t *ui);
+void zvp_ui_overlay_rec_cal_close(zvp_ui_t *ui, bool save);
+bool zvp_ui_overlay_rec_cal_on_key(zvp_ui_t *ui, uint32_t act_mask);
+#endif
 #if ZVP_FEAT_LUT
 void zvp_ui_overlay_lut_badge_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt);
 void zvp_ui_overlay_lut_badge_sync(zvp_ui_t *ui, bool show, const zvp_runtime_t *rt);
