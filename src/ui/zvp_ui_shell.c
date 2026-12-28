@@ -63,33 +63,33 @@ static int help_rows_for_page(zvp_ui_page_t page, zvp_help_row_t out[4])
 {
     switch (page) {
         case ZVP_PAGE_DISPLAY:
-            out[0] = (zvp_help_row_t){ZVP_MICO_CAL,     "Calib. LCD",              "Ajusta color, gamma y brillo solo en la pantalla trasera (cero efecto en archivos)."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_ASPECT,  "Aspecto y Guias",         "Superpone marcos 2.39:1, 9:16, 4:5 o tercios sobre el visor en vivo."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_MON_LUT, "Monitor LUT / Falso Color","Corrige S-Log/HLG solo en pantalla o muestra mapa de exposicion en vivo."};
-            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Panel Color / Cuadro Foco","Mantener Fn abre el panel 2D de tono; Cuadro Foco marca el punto AF en fotos."};
+            out[0] = (zvp_help_row_t){ZVP_MICO_CAL,     "Calib. LCD",              "Ajusta color solo en pantalla (no archivos)."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_ASPECT,  "Aspecto y Guias",         "Marcos 2.39:1, 9:16 y tercios en visor."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_MON_LUT, "Monitor LUT / Falso Color","Corrige Log/HLG o muestra exposicion."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Panel Color / Foco",      "Fn largo: tono 2D · Foco: punto AF en foto."};
             return 4;
         case ZVP_PAGE_IMAGING:
-            out[0] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Muestreo Video",          "4K 150M (reproduce en camara), 4.9K->HD 10-bit 4:2:2 (PC) o Binning sin recorte."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Bloqueo Rec (AWB / AE)",  "Congela balance de blancos y exposicion al pulsar REC y los libera al parar."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_META,    "Metadatos Video (.JSON)", "Guarda un .JSON junto a cada MP4 con el perfil, WB y bitrate usado (0 I/O en boot)."};
-            out[3] = (zvp_help_row_t){ZVP_MICO_RAW,     "Bits RAW / Mejora AWB",   "Configura 12/14 bits en foto RAW y ajusta el balance de blancos automatico."};
+            out[0] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Muestreo Video",          "4K 150M (en camara) o HD 10-bit 4:2:2 (PC)."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Bloqueo Rec (AWB / AE)",  "Congela WB y exposicion mientras grabas."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_META,    "Metadatos (.JSON)",       "Guarda .JSON con ajustes junto a cada MP4."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_RAW,     "Bits RAW / Mejora AWB",   "Foto RAW 12/14-bit y balance AWB suave."};
             return 4;
         case ZVP_PAGE_TOOLS:
-            out[0] = (zvp_help_row_t){ZVP_MICO_DEXP,    "Doble Exposicion",        "Fusiona 2 fotos dentro de la camara con vista fantasma en vivo y EXIF intacto."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_CAL,     "Paso 1: Configurar",      "Elige Modo Fusion (Trama/Aclarar/Promedio), Opacidad de guia y Calidad."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Paso 2: Disparar",        "Pulsa Iniciar, toma Foto 1, cambia filtro si quieres y toma Foto 2 para mezclar."};
+            out[0] = (zvp_help_row_t){ZVP_MICO_DEXP,    "Doble Exposicion",        "Fusiona 2 fotos en camara con vista guia."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_CAL,     "Paso 1: Configurar",      "Elige modo de fusion, opacidad y calidad."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Paso 2: Disparar",        "Iniciar -> Foto 1 -> cambia filtro -> Foto 2."};
             return 3;
         case ZVP_PAGE_CONTROL:
-            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Palanca Zoom W / T",      "Asigna 25 atajos (AWB Lock, Peaking, ISO) o el Dial Virtual P/A/S/M."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Tecla C1 / Mantener Fn",  "Define si C1 abre con toque corto o mantener 1s, y la accion al mantener Fn."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Saltar Modo S&Q",         "Alterna directo Foto <-> Video sin pasar por S&Q ni cortar el Timecode."};
-            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Gestos y Menu Tactil",    "Desliza desde borde izq para abrir filtros LUT y usa tactil en el menu Sony."};
+            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Palanca Zoom W / T",      "Asigna 25 atajos o Dial Virtual P/A/S/M."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Tecla C1 / Mantener Fn",  "C1 corto o 1s · Fn largo abre filtros/color."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Saltar Modo S&Q",         "Foto <-> Video directo sin cortar Timecode."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_FOCUS,   "Gestos y Tactil",         "Deslizar izq: LUTs · Tactil en menu Sony."};
             return 4;
         case ZVP_PAGE_SYSTEM:
-            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Auto Giro 180°",          "Adapta automaticamente botones y tactil al girar la pantalla en modo selfie."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_SYS,     "Temperatura",             "Muestra temperatura de cuerpo y bateria arriba a la derecha en vivo."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_SYS,     "Reset Seguro",            "Toca 2 veces en 3s para devolver todos los ajustes a fabrica (deja tus LUTs)."};
-            out[3] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Modo Emergencia SD",      "Sin tarjeta SD o con archivo vacio ZVP_OFF en la raiz, inicia 100% original."};
+            out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Auto Giro 180°",          "Rota botones y tactil en modo selfie."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_SYS,     "Temperatura",             "Muestra temp. de cuerpo y bateria arriba."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_SYS,     "Reset Seguro",            "2 toques en 3s: vuelve ajustes a fabrica."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_LOCK,    "Emergencia SD",           "Sin SD o con ZVP_OFF: inicia 100% original."};
             return 4;
         default:
             return 0;
