@@ -11134,11 +11134,13 @@ static void test_movie_snapshot_persist_and_guard(void)
 
     /* 制式保护：仅 NTSC 允许写入 4K30P/HD24P/HD30P 表；PAL 一律拒绝；STOCK/越界拒绝 */
     assert(zvp_movie_sync_spec_allowed(true, ZVP_MOVIE_SPEC_4K_30P));
+    assert(zvp_movie_sync_spec_allowed(true, ZVP_MOVIE_SPEC_4K_24P));
     assert(zvp_movie_sync_spec_allowed(true, ZVP_MOVIE_SPEC_HD_24P));
     assert(zvp_movie_sync_spec_allowed(true, ZVP_MOVIE_SPEC_HD_30P));
     assert(!zvp_movie_sync_spec_allowed(true, ZVP_MOVIE_SPEC_STOCK));
-    assert(!zvp_movie_sync_spec_allowed(true, (zvp_movie_spec_t)4));
+    assert(!zvp_movie_sync_spec_allowed(true, (zvp_movie_spec_t)5));
     assert(!zvp_movie_sync_spec_allowed(false, ZVP_MOVIE_SPEC_4K_30P));
+    assert(!zvp_movie_sync_spec_allowed(false, ZVP_MOVIE_SPEC_4K_24P));
     assert(!zvp_movie_sync_spec_allowed(false, ZVP_MOVIE_SPEC_HD_24P));
     assert(!zvp_movie_sync_spec_allowed(false, ZVP_MOVIE_SPEC_HD_30P));
 
