@@ -604,7 +604,7 @@ static void fav_action_status(const zvp_runtime_t *rt, uint8_t id, char *out, si
                 snprintf(out, cap, "Original");
             } else if (rt->hires.mode == ZVP_HIRES_MODE_49K_4K_150M) {
                 act = true;
-                snprintf(out, cap, "4.9K -> 4K 150M");
+                snprintf(out, cap, "4K 150M Activo");
             } else if (zvp_hires_is_49k_mode(rt->hires.mode)) {
                 act = true;
                 snprintf(out, cap, "4.9K Activo");

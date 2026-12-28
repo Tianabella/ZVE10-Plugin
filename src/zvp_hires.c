@@ -928,7 +928,7 @@ bool zvp_movie_sync_tv_sys_valid(int tv_read_rc, uint8_t tv_sys)
 
 bool zvp_movie_sync_spec_allowed(bool is_ntsc, zvp_movie_spec_t spec)
 {
-    if (spec < ZVP_MOVIE_SPEC_4K_30P || spec > ZVP_MOVIE_SPEC_HD_30P) {
+    if (spec < ZVP_MOVIE_SPEC_4K_30P || spec > ZVP_MOVIE_SPEC_4K_24P) {
         return false;
     }
     /* Issue #115：目前只有 NTSC 固定表经过实机验证；PAL 无已验证表时拒绝写 Backup */

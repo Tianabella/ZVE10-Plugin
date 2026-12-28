@@ -1006,13 +1006,15 @@ static bool movie_already_at_spec(zvp_movie_spec_t spec, bool is_mr)
     if (fmt != 9u) {
         return false;
     }
-    if (spec == ZVP_MOVIE_SPEC_4K_30P) {
+    if (spec == ZVP_MOVIE_SPEC_4K_30P || spec == ZVP_MOVIE_SPEC_4K_24P) {
+        uint8_t want_s4k = (spec == ZVP_MOVIE_SPEC_4K_24P) ? 3u : 2u;
+        uint8_t want_r54 = (spec == ZVP_MOVIE_SPEC_4K_24P) ? 1u : 14u;
         uint8_t p4k = 0u, s4k = 0u, r54 = 0u;
         if (sz != 4u) return false;
         if (!is_mr && (!movie_read_u8(ZVP_BKID_MV_FMT_SPEC, true, &sp52) || sp52 != 11u)) return false;
         if (!movie_read_u8(ZVP_BKID_MV_4K_FPS_PRI, false, &p4k) || p4k != 14u) return false;
-        if (!movie_read_u8(ZVP_BKID_MV_4K_FPS_SEC, false, &s4k) || s4k != 2u) return false;
-        if (!is_mr && (!movie_read_u8(ZVP_BKID_MV_REC_SPEC_4K, true, &r54) || r54 != 14u)) return false;
+        if (!movie_read_u8(ZVP_BKID_MV_4K_FPS_SEC, false, &s4k) || s4k != want_s4k) return false;
+        if (!is_mr && (!movie_read_u8(ZVP_BKID_MV_REC_SPEC_4K, true, &r54) || r54 != want_r54)) return false;
         return true;
     }
     if (spec == ZVP_MOVIE_SPEC_HD_24P || spec == ZVP_MOVIE_SPEC_HD_30P) {
@@ -1034,7 +1036,7 @@ int zvp_bridge_sync_movie_rec_preset(zvp_movie_spec_t spec)
     if (spec == ZVP_MOVIE_SPEC_STOCK) {
         return zvp_bridge_restore_movie_rec_snapshot();
     }
-    if (spec < ZVP_MOVIE_SPEC_4K_30P || spec > ZVP_MOVIE_SPEC_HD_30P) {
+    if (spec < ZVP_MOVIE_SPEC_4K_30P || spec > ZVP_MOVIE_SPEC_4K_24P) {
         return -EINVAL;
     }
     if (zvp_hal_is_movie_recording()) {
@@ -1083,20 +1085,22 @@ int zvp_bridge_sync_movie_rec_preset(zvp_movie_spec_t spec)
     }
     zvp_logf("[movie_sync] persisted dirty snapshot (%u keys)", (unsigned)s_movie_snap.count);
 
-    static const zvp_movie_bk_entry_t k_4k_30p_tbl[] = {
-        { 0x01070087u, 0x03A3u, 9u,  false },
-        { 0x01071452u, 0x016Cu, 11u, true  },
-        { 0x01071459u, 0x03AFu, 14u, false },
-        { 0x01070CD9u, 0x018Cu, 2u,  false },
-        { 0x01070C9Eu, 0x0184u, 14u, false },
-        { 0x01070C9Au, 0x0185u, 2u,  false },
-        { 0x01070C9Cu, 0x0186u, 6u,  false },
-        { 0x01070C98u, 0x0187u, 1u,  false },
-        { 0x01070C96u, 0x0188u, 1u,  false },
-        { 0x01070CA0u, 0x0189u, 4u,  false },
-        { 0x0107119Du, 0x018Au, 0u,  false },
-        { 0x010709C6u, 0x0074u, 0u,  false },
-        { 0x01071454u, 0x018Du, 14u, true  },
+    const uint8_t k4_fps = (spec == ZVP_MOVIE_SPEC_4K_24P) ? 3u : 2u;
+    const uint8_t k4_r54 = (spec == ZVP_MOVIE_SPEC_4K_24P) ? 1u : 14u;
+    const zvp_movie_bk_entry_t k_4k_tbl[] = {
+        { 0x01070087u, 0x03A3u, 9u,     false },
+        { 0x01071452u, 0x016Cu, 11u,    true  },
+        { 0x01071459u, 0x03AFu, 14u,    false },
+        { 0x01070CD9u, 0x018Cu, k4_fps, false },
+        { 0x01070C9Eu, 0x0184u, 14u,    false },
+        { 0x01070C9Au, 0x0185u, k4_fps, false },
+        { 0x01070C9Cu, 0x0186u, 6u,     false },
+        { 0x01070C98u, 0x0187u, 1u,     false },
+        { 0x01070C96u, 0x0188u, 1u,     false },
+        { 0x01070CA0u, 0x0189u, 4u,     false },
+        { 0x0107119Du, 0x018Au, 0u,     false },
+        { 0x010709C6u, 0x0074u, 0u,     false },
+        { 0x01071454u, 0x018Du, k4_r54, true  },
     };
     const uint8_t hd_sl  = (spec == ZVP_MOVIE_SPEC_HD_24P) ? 3u : 2u;
     const uint8_t hd_r55 = (spec == ZVP_MOVIE_SPEC_HD_24P) ? 2u : 1u;
@@ -1117,9 +1121,10 @@ int zvp_bridge_sync_movie_rec_preset(zvp_movie_spec_t spec)
         { 0x010714B4u, 0x0172u, 0u,     true  },
     };
 
-    const zvp_movie_bk_entry_t *tbl = (spec == ZVP_MOVIE_SPEC_4K_30P) ? k_4k_30p_tbl : k_hd_tbl;
-    size_t count = (spec == ZVP_MOVIE_SPEC_4K_30P) ? (sizeof(k_4k_30p_tbl) / sizeof(k_4k_30p_tbl[0]))
-                                                   : (sizeof(k_hd_tbl) / sizeof(k_hd_tbl[0]));
+    bool is_4k_spec = (spec == ZVP_MOVIE_SPEC_4K_30P || spec == ZVP_MOVIE_SPEC_4K_24P);
+    const zvp_movie_bk_entry_t *tbl = is_4k_spec ? k_4k_tbl : k_hd_tbl;
+    size_t count = is_4k_spec ? (sizeof(k_4k_tbl) / sizeof(k_4k_tbl[0]))
+                              : (sizeof(k_hd_tbl) / sizeof(k_hd_tbl[0]));
     int last_err = 0;
     for (size_t i = 0; i < count; ++i) {
         int wrc = movie_write_entry(tbl[i].bkid, tbl[i].cache_item_id, tbl[i].val, tbl[i].non_mr_only, is_mr);
