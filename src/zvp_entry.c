@@ -2770,6 +2770,39 @@ static void runtime_on_animate_at(uint64_t now)
         zvp_ui_sync_overlay(&g_rt.ui);
     }
 
+#if ZVP_FEAT_HIRES && ZVP_FEAT_ZOOM_LEVER
+    /* Vigila cambios de modo Video/Foto, REC, Menu Sony y Playback para ocultar/mostrar tiempo REC al instante */
+    {
+        static uint64_t s_last_rec_poll_ms = 0u;
+        static uint64_t s_last_rec_refresh_ms = 0u;
+        static int      s_last_rec_standby = -1;
+        if (s_last_rec_poll_ms == 0u || (now - s_last_rec_poll_ms) >= 100u) {
+            s_last_rec_poll_ms = now;
+            int want_rec = 0;
+            if (g_rt.hires.mode != ZVP_HIRES_MODE_OFF &&
+                !g_rt.input.menu_visible && !g_rt.input.lut_drawer_open &&
+                !g_rt.input.playback_active) {
+                zvp_shoot_state_t ss;
+                zvp_bridge_read_shoot_state(&ss);
+                if (ss.valid && ss.movie_mode && !ss.recording &&
+                    !ss.camera_menu && !ss.playback) {
+                    want_rec = 1;
+                }
+            }
+            bool periodic_refresh = (want_rec == 1) &&
+                                    (s_last_rec_refresh_ms == 0u ||
+                                     (now - s_last_rec_refresh_ms) >= 5000u);
+            if (want_rec != s_last_rec_standby || periodic_refresh) {
+                s_last_rec_standby = want_rec;
+                if (want_rec == 1) {
+                    s_last_rec_refresh_ms = now;
+                }
+                zvp_ui_sync_overlay(&g_rt.ui);
+            }
+        }
+    }
+#endif
+
     if (flip_pending && g_rt.ui.built) {
         zvp_ui_refresh(&g_rt.ui);
         bool asp_disp = false;
