@@ -1864,6 +1864,31 @@ static void display_reset_state(void)
 #endif
 }
 
+#if ZVP_FEAT_COLOR_CAL
+void zvp_ui_display_open_mon_lut(zvp_ui_t *ui)
+{
+    if (!ui) return;
+    zvp_ui_switch_page(ui, ZVP_PAGE_DISPLAY);
+    display_enter_mode(ui, ZVP_DISP_MODE_MON_PICKER);
+}
+
+void zvp_ui_display_open_cal(zvp_ui_t *ui)
+{
+    if (!ui) return;
+    zvp_ui_switch_page(ui, ZVP_PAGE_DISPLAY);
+    display_enter_mode(ui, ZVP_DISP_MODE_CAL_LIVE);
+}
+#endif
+
+#if ZVP_FEAT_ASPECT
+void zvp_ui_display_open_aspect(zvp_ui_t *ui)
+{
+    if (!ui) return;
+    zvp_ui_switch_page(ui, ZVP_PAGE_DISPLAY);
+    display_enter_mode(ui, ZVP_DISP_MODE_ASPECT_LIVE);
+}
+#endif
+
 const zvp_ui_page_ops_t g_zvp_ui_page_display = {
     .build             = display_build,
     .build_layers      = display_build_layers,

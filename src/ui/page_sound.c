@@ -703,7 +703,9 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
 #endif
             return;
         case ZVP_FAV_HIRES:
-            zvp_ui_switch_page(ui, ZVP_PAGE_IMAGING);
+#if ZVP_FEAT_HIRES
+            zvp_ui_imaging_open_hires(ui);
+#endif
             return;
         case ZVP_FAV_RECLOCK:
 #if ZVP_FEAT_REC_LOCK
@@ -718,12 +720,9 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
             break;
         case ZVP_FAV_ASPECT:
 #if ZVP_FEAT_ASPECT
-            zvp_aspect_set_enabled(&rt->aspect, !rt->aspect.enabled);
-            zvp_aspect_recompute(&rt->aspect, zvp_input_is_ui_rotated_180(&rt->input));
-            zvp_runtime_save_prefs();
-            zvp_ui_sync_overlay(ui);
+            zvp_ui_display_open_aspect(ui);
 #endif
-            break;
+            return;
         case ZVP_FAV_DEXP:
 #if ZVP_FEAT_DOUBLE_EXP
             tools_enter_subpage(ui, ZVP_TOOL_SUB_DEXP_CFG);
@@ -751,13 +750,15 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
             zvp_ui_sync_overlay(ui);
             break;
         case ZVP_FAV_MON_LUT:
-            zvp_ui_switch_page(ui, ZVP_PAGE_DISPLAY);
+#if ZVP_FEAT_COLOR_CAL
+            zvp_ui_display_open_mon_lut(ui);
+#endif
             return;
         case ZVP_FAV_CAL_LCD:
 #if ZVP_FEAT_COLOR_CAL
-            (void)zvp_color_cal_set_enabled(&rt->color_cal, !rt->color_cal.enabled, true, zvp_monotonic_ms());
+            zvp_ui_display_open_cal(ui);
 #endif
-            break;
+            return;
         default:
             break;
     }

@@ -60,12 +60,12 @@ extern const lv_font_t zvp_font_menu_icons;
 #define ZVP_COLOR_M1_CANVAS       lv_color_hex(0x111111)
 #define ZVP_COLOR_M1_CARD         lv_color_hex(0x222222)
 #define ZVP_COLOR_M1_CARD_ACT     lv_color_hex(0x222222)
-#define ZVP_COLOR_M1_BORDER       lv_color_hex(0x222222)
-#define ZVP_COLOR_M1_DIVIDER      lv_color_hex(0x222222)
-#define ZVP_COLOR_M1_BTN_BG       lv_color_hex(0x222222)
-#define ZVP_COLOR_M1_BTN_BD       lv_color_hex(0x222222)
+#define ZVP_COLOR_M1_BORDER       lv_color_hex(0x444444)
+#define ZVP_COLOR_M1_DIVIDER      lv_color_hex(0x333333)
+#define ZVP_COLOR_M1_BTN_BG       lv_color_hex(0x333333)
+#define ZVP_COLOR_M1_BTN_BD       lv_color_hex(0x444444)
 
-#define ZVP_COLOR_TONE_AMBER_BG   lv_color_hex(0x222222)
+#define ZVP_COLOR_TONE_AMBER_BG   lv_color_hex(0x442211)
 #define ZVP_COLOR_TONE_GREEN_BG   lv_color_hex(0x113322)
 #define ZVP_COLOR_TONE_RED_BG     lv_color_hex(0x441111)
 
@@ -385,6 +385,17 @@ bool      zvp_ui_share_subpage_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t 
 bool      zvp_ui_share_subpage_is_open(void);
 lv_obj_t *zvp_ui_share_subpage_initial_focus(void);
 void      zvp_ui_share_reset_state(void);
+#endif
+
+#if ZVP_FEAT_HIRES
+void zvp_ui_imaging_open_hires(zvp_ui_t *ui);
+#endif
+#if ZVP_FEAT_COLOR_CAL
+void zvp_ui_display_open_mon_lut(zvp_ui_t *ui);
+void zvp_ui_display_open_cal(zvp_ui_t *ui);
+#endif
+#if ZVP_FEAT_ASPECT
+void zvp_ui_display_open_aspect(zvp_ui_t *ui);
 #endif
 
 #ifdef __cplusplus

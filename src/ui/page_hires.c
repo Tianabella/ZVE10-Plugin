@@ -2549,6 +2549,15 @@ static void imaging_reset_state(void)
 #endif
 }
 
+#if ZVP_FEAT_HIRES
+void zvp_ui_imaging_open_hires(zvp_ui_t *ui)
+{
+    if (!ui) return;
+    zvp_ui_switch_page(ui, ZVP_PAGE_IMAGING);
+    imaging_enter_subpage(ui, ZVP_IMG_SUB_HIRES);
+}
+#endif
+
 const zvp_ui_page_ops_t g_zvp_ui_page_imaging = {
     .build             = imaging_build,
     .build_layers      = imaging_build_layers,

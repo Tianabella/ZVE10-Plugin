@@ -115,7 +115,7 @@ static void resolve_tone_colors(zvp_ui_tone_t tone,
         case ZVP_UI_TONE_AMBER:
             *out_bg = ZVP_COLOR_TONE_AMBER_BG;
             *out_bd = ZVP_COLOR_FOCUS_AMBER;
-            *out_fg = ZVP_COLOR_FOCUS_AMBER;
+            *out_fg = ZVP_COLOR_WHITE;
             break;
         case ZVP_UI_TONE_GREEN:
             *out_bg = ZVP_COLOR_TONE_GREEN_BG;
@@ -131,7 +131,7 @@ static void resolve_tone_colors(zvp_ui_tone_t tone,
         default:
             *out_bg = ZVP_COLOR_M1_BTN_BG;
             *out_bd = ZVP_COLOR_M1_BTN_BD;
-            *out_fg = ZVP_COLOR_TEXT_SUB;
+            *out_fg = ZVP_COLOR_TEXT_SUB_B1;
             break;
     }
 }
@@ -143,8 +143,10 @@ void zvp_ui_style_m1_mini_btn(lv_obj_t *btn, zvp_ui_tone_t tone)
     (void)fg;
     lv_obj_set_style_bg_color(btn, bg, 0);
     lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x333333), LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(btn, 0, 0);
+    lv_obj_set_style_bg_color(btn, lv_color_hex(0x444444), LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(btn, 1, 0);
+    lv_obj_set_style_border_color(btn, bd, 0);
+    lv_obj_set_style_border_opa(btn, LV_OPA_COVER, 0);
     lv_obj_set_style_radius(btn, 7, 0);
     lv_obj_set_style_pad_all(btn, 0, 0);
     lv_obj_set_style_shadow_width(btn, 0, 0);
@@ -220,11 +222,12 @@ lv_obj_t *zvp_ui_make_divider(lv_obj_t *parent, int32_t x, int32_t y,
 lv_obj_t *zvp_ui_make_m1_badge(lv_obj_t *parent, lv_obj_t **out_lbl)
 {
     lv_obj_t *badge = lv_obj_create(parent);
-    lv_obj_set_height(badge, 22);
+    lv_obj_set_height(badge, 24);
     lv_obj_set_width(badge, LV_SIZE_CONTENT);
-    lv_obj_set_style_min_width(badge, 46, 0);
+    lv_obj_set_style_min_width(badge, 48, 0);
     lv_obj_set_style_radius(badge, 6, 0);
-    lv_obj_set_style_border_width(badge, 0, 0);
+    lv_obj_set_style_border_width(badge, 1, 0);
+    lv_obj_set_style_border_opa(badge, LV_OPA_COVER, 0);
     lv_obj_set_style_pad_hor(badge, 8, 0);
     lv_obj_set_style_pad_ver(badge, 0, 0);
     lv_obj_set_style_shadow_width(badge, 0, 0);
