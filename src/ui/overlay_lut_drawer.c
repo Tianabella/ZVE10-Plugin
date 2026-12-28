@@ -104,6 +104,10 @@ typedef struct zvp_lut_drawer_ctx {
     zvp_lut_param_t   drag_pending_param;
     uint32_t          drag_pending_sel;
     uint64_t          drag_last_commit_ms;
+
+    /* Aviso breve al auto-apagar Picture Profile para LUT */
+    lv_obj_t         *pp_toast;
+    uint64_t          pp_toast_until_ms;
 } zvp_lut_drawer_ctx_t;
 
 static zvp_lut_drawer_ctx_t s_drw;
@@ -286,7 +290,7 @@ static lv_obj_t *make_amber_bar(lv_obj_t *parent, int32_t x, int32_t y, int32_t 
     lv_obj_add_flag(bar, LV_OBJ_FLAG_IGNORE_LAYOUT);
     lv_obj_set_pos(bar, x, y);
     lv_obj_set_size(bar, w, h);
-    lv_obj_set_style_bg_color(bar, ZVP_COLOR_FOCUS_AMBER, 0);
+    lv_obj_set_style_bg_color(bar, ZVP_COLOR_WHITE, 0);
     lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
     lv_obj_clear_flag(bar, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_add_flag(bar, LV_OBJ_FLAG_HIDDEN);
@@ -459,6 +463,17 @@ void zvp_ui_lut_trigger_preview_slot(zvp_runtime_t *rt, uint32_t sel, bool flush
 #endif
     if (rc == 0 && sel > 0u) {
         rt->lut_last_nonzero_sel = sel;
+        /* Auto-apagar Picture Profile (HLG/S-Log) al activar un LUT para evitar doble curva */
+        int cur_pp = 0;
+        if (zvp_bridge_picture_profile_read(&cur_pp) && cur_pp > 0) {
+            if (zvp_bridge_picture_profile_apply(0)) {
+                zvp_logf("[lut] auto PP OFF (prev PP%d) for look=%s", cur_pp, rt->lut.look_names[sel]);
+                if (s_drw.pp_toast) {
+                    s_drw.pp_toast_until_ms = zvp_monotonic_ms() + 2400u;
+                    zvp_ui_set_hidden_if_changed(s_drw.pp_toast, false);
+                }
+            }
+        }
     }
     rt->lut_cfg_dirty_ms = (rc == 0 && !flush_now) ? zvp_monotonic_ms() : 0u;
     zvp_logf("[lut] ui preview slot=%u (%s) rc=%d hook=%d view=%d flush=%d src=%s",
@@ -1185,12 +1200,42 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
         s_drw.fine_btns[i] = tile;
     }
 
+    /* Pildora sobria V4 cuando se apaga PP automaticamente al elegir LUT */
+    s_drw.pp_toast = lv_obj_create(s_drw.win);
+    lv_obj_set_pos(s_drw.pp_toast, 210, 12);
+    lv_obj_set_size(s_drw.pp_toast, 240, 34);
+    lv_obj_set_style_bg_color(s_drw.pp_toast, ZVP_COLOR_M1_CANVAS, 0);
+    lv_obj_set_style_bg_opa(s_drw.pp_toast, 221, 0);
+    lv_obj_set_style_border_width(s_drw.pp_toast, 0, 0);
+    lv_obj_set_style_radius(s_drw.pp_toast, 8, 0);
+    lv_obj_set_style_pad_all(s_drw.pp_toast, 0, 0);
+    lv_obj_clear_flag(s_drw.pp_toast, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(s_drw.pp_toast, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_t *pp_dot = lv_obj_create(s_drw.pp_toast);
+    lv_obj_set_pos(pp_dot, 12, 13);
+    lv_obj_set_size(pp_dot, 7, 7);
+    lv_obj_set_style_bg_color(pp_dot, ZVP_COLOR_FOCUS_AMBER, 0);
+    lv_obj_set_style_bg_opa(pp_dot, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(pp_dot, 0, 0);
+    lv_obj_set_style_radius(pp_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_clear_flag(pp_dot, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_t *pp_lbl = zvp_ui_make_label(s_drw.pp_toast, "PP apagado para LUT", &zvp_font_zh18, ZVP_COLOR_WHITE);
+    lv_obj_set_pos(pp_lbl, 26, 7);
+
+    /* Iniciar en categoria Fav si tiene los 12 mejores LUTs pre-cargados */
+    s_drw.cat = ZVP_LUT_CAT_FAV;
+    s_drw.last_brand_cat = ZVP_LUT_CAT_SONY;
+
     zvp_ui_overlay_lut_drawer_sync(ui, zvp_runtime_get(), false);
 }
 
 void zvp_ui_overlay_lut_drawer_on_open(zvp_ui_t *ui, zvp_runtime_t *rt)
 {
     if (!ui || !rt) return;
+    if (s_drw.pp_toast) {
+        s_drw.pp_toast_until_ms = 0u;
+        zvp_ui_set_hidden_if_changed(s_drw.pp_toast, true);
+    }
     s_drw.sd_mode = false;
     s_drw.top_expanded = false;
     s_drw.ruler_open = false;
@@ -1221,6 +1266,12 @@ void zvp_ui_overlay_lut_drawer_on_open(zvp_ui_t *ui, zvp_runtime_t *rt)
 void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
 {
     if (!ui || !rt || !s_drw.top_bar) return;
+
+    if (s_drw.pp_toast && s_drw.pp_toast_until_ms != 0u &&
+        zvp_monotonic_ms() >= s_drw.pp_toast_until_ms) {
+        s_drw.pp_toast_until_ms = 0u;
+        zvp_ui_set_hidden_if_changed(s_drw.pp_toast, true);
+    }
 
     uint32_t nslots = (rt->lut.num_slots > 0u && rt->lut.num_slots <= ZVP_LUT_NUM_SLOTS)
                           ? rt->lut.num_slots
@@ -1724,7 +1775,13 @@ bool zvp_ui_overlay_lut_drawer_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t 
 
 void zvp_ui_overlay_lut_drawer_tick(zvp_runtime_t *rt, uint64_t now_ms)
 {
-    if (!rt || !rt->input.lut_drawer_open || !s_drw.drag_preview_pending) {
+    if (!rt) return;
+    if (s_drw.pp_toast && s_drw.pp_toast_until_ms != 0u &&
+        now_ms >= s_drw.pp_toast_until_ms) {
+        s_drw.pp_toast_until_ms = 0u;
+        zvp_ui_set_hidden_if_changed(s_drw.pp_toast, true);
+    }
+    if (!rt->input.lut_drawer_open || !s_drw.drag_preview_pending) {
         return;
     }
     (void)flush_drag_pending_preview(rt, now_ms, false);
@@ -1739,9 +1796,10 @@ void zvp_ui_overlay_lut_drawer_reset_state(void)
     s_drw.drag_active = false;
     s_drw.drag_preview_pending = false;
     s_drw.drag_last_commit_ms = 0u;
+    s_drw.pp_toast_until_ms = 0u;
     s_drw.cache_top_expanded = -1;
     s_drw.ruler_cache_valid = false;
-    s_drw.cat = ZVP_LUT_CAT_SONY;
+    s_drw.cat = ZVP_LUT_CAT_FAV;
     s_drw.last_brand_cat = ZVP_LUT_CAT_SONY;
     s_drw.fine_param = ZVP_LUT_PARAM_STRENGTH;
 }

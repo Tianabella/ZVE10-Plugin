@@ -52,7 +52,7 @@ static const char *help_title_for_page(zvp_ui_page_t page)
     switch (page) {
         case ZVP_PAGE_DISPLAY: return "Ayuda · Pantalla";
         case ZVP_PAGE_IMAGING: return "Ayuda · Imagen";
-        case ZVP_PAGE_TOOLS:   return "Ayuda · Herramientas";
+        case ZVP_PAGE_TOOLS:   return "Ayuda · Favoritos";
         case ZVP_PAGE_CONTROL: return "Ayuda · Control";
         case ZVP_PAGE_SYSTEM:  return "Ayuda · Sistema";
         default:               return "Ayuda";
@@ -75,10 +75,11 @@ static int help_rows_for_page(zvp_ui_page_t page, zvp_help_row_t out[4])
             out[3] = (zvp_help_row_t){ZVP_MICO_RAW,     "Bits RAW / Mejora AWB",   "Foto RAW 12/14-bit y balance AWB suave."};
             return 4;
         case ZVP_PAGE_TOOLS:
-            out[0] = (zvp_help_row_t){ZVP_MICO_DEXP,    "Doble Exposicion",        "Fusiona 2 fotos en camara con vista guia."};
-            out[1] = (zvp_help_row_t){ZVP_MICO_CAL,     "Paso 1: Configurar",      "Elige modo de fusion, opacidad y calidad."};
-            out[2] = (zvp_help_row_t){ZVP_MICO_CAMERA,  "Paso 2: Disparar",        "Iniciar -> Foto 1 -> cambia filtro -> Foto 2."};
-            return 3;
+            out[0] = (zvp_help_row_t){ZVP_MICO_MON_LUT, "Accesos Rapidos (Fav)",  "6 atajos editables en una sola pantalla."};
+            out[1] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Boton Editar",            "Activa Editar y toca un slot para cambiarlo."};
+            out[2] = (zvp_help_row_t){ZVP_MICO_DEXP,    "Doble Exposicion",        "Fusiona 2 fotos con vista guia en vivo."};
+            out[3] = (zvp_help_row_t){ZVP_MICO_CAL,     "Cajon LUT + Auto PP",     "Al elegir un LUT apaga PP automaticamente."};
+            return 4;
         case ZVP_PAGE_CONTROL:
             out[0] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Palanca Zoom W / T",      "Asigna 25 atajos o Dial Virtual P/A/S/M."};
             out[1] = (zvp_help_row_t){ZVP_MICO_CTRL,    "Tecla C1 / Mantener Fn",  "C1 corto o 1s · Fn largo abre filtros/color."};
@@ -129,9 +130,18 @@ static void on_help_open_clicked(lv_event_t *e)
 static void init_vis_pages(void)
 {
     s_vis_page_cnt = 0;
+    /* Poner Fav (ZVP_PAGE_TOOLS) como 1ra pestana por defecto al abrir C1 */
+    static const zvp_ui_page_t k_order[ZVP_PAGE_COUNT] = {
+        ZVP_PAGE_TOOLS,
+        ZVP_PAGE_DISPLAY,
+        ZVP_PAGE_IMAGING,
+        ZVP_PAGE_CONTROL,
+        ZVP_PAGE_SYSTEM,
+    };
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {
-        if (k_page_ops[i]) {
-            s_vis_pages[s_vis_page_cnt++] = (zvp_ui_page_t)i;
+        zvp_ui_page_t p = k_order[i];
+        if (k_page_ops[p]) {
+            s_vis_pages[s_vis_page_cnt++] = p;
         }
     }
 }
@@ -256,7 +266,7 @@ void zvp_ui_build(zvp_ui_t *ui)
     static const char *const k_tab_labels[ZVP_PAGE_COUNT] = {
         ZVP_TR("显示", "Pantalla", "Màn", "表示", "จอภาพ", "Layar", "顯示"),
         ZVP_TR("影像", "Imagen", "Ảnh", "画質", "ภาพ", "Foto", "影像"),
-        ZVP_TR("工具", "Herram.", "Công", "ツール", "เครื่องมือ", "Alat", "工具"),
+        ZVP_TR("收藏", "Fav", "Fav", "お気に入り", "โปรด", "Fav", "收藏"),
         ZVP_TR("操控", "Control", "Phím", "操作", "ควบคุม", "Kontrol", "操控"),
         ZVP_TR("系统", "Sistema", "Hệ", "システム", "ระบบ", "Sistem", "系統"),
     };

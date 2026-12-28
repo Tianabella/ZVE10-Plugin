@@ -1,7 +1,39 @@
 #include "zvp_ui_internal.h"
+#include <stdio.h>
+#include <sys/stat.h>
 #if ZVP_FEAT_FOCUS_BRACKET
 #include "zvp_focus_bracket.h"
 #endif
+#if ZVP_FEAT_COLOR_CAL
+#include "zvp_color_cal.h"
+#endif
+#if ZVP_FEAT_ASPECT
+#include "zvp_aspect.h"
+#endif
+#if ZVP_FEAT_PB_FOCUS
+#include "zvp_pb_focus.h"
+#endif
+
+#define ZVP_TOOLS_FAV_MODE (!ZVP_FEAT_SOUND && !ZVP_FEAT_FOCUS_BRACKET && !ZVP_FEAT_FILM_BRACKET && !ZVP_FEAT_FILE_SHARE)
+#define ZVP_FAV_SLOT_COUNT 6
+#define ZVP_FAV_FILE_PATH  "/setting/zvp/fav_slots.bin"
+#define ZVP_FAV_MAGIC      0x4656505Au /* 'ZPVF' */
+
+typedef enum {
+    ZVP_FAV_LUT_DRAWER = 0,
+    ZVP_FAV_HIRES      = 1,
+    ZVP_FAV_RECLOCK    = 2,
+    ZVP_FAV_FALSE_COLOR= 3,
+    ZVP_FAV_ASPECT     = 4,
+    ZVP_FAV_DEXP       = 5,
+    ZVP_FAV_META       = 6,
+    ZVP_FAV_PB_FOCUS   = 7,
+    ZVP_FAV_SKIP_SQ    = 8,
+    ZVP_FAV_TEMP       = 9,
+    ZVP_FAV_MON_LUT    = 10,
+    ZVP_FAV_CAL_LCD    = 11,
+    ZVP_FAV_ACTION_COUNT = 12
+} zvp_fav_action_t;
 
 typedef enum {
     ZVP_TOOL_SUB_BENTO = 0,
@@ -92,6 +124,19 @@ typedef struct zvp_tools_ui_ctx {
     lv_obj_t *btn_share_open;
     lv_obj_t *lbl_share_open;
 #endif
+
+#if ZVP_TOOLS_FAV_MODE
+    bool      fav_edit_mode;
+    uint8_t   fav_slots[ZVP_FAV_SLOT_COUNT];
+    lv_obj_t *lbl_fav_hint;
+    lv_obj_t *btn_fav_edit;
+    lv_obj_t *lbl_fav_edit;
+    lv_obj_t *fav_cards[ZVP_FAV_SLOT_COUNT];
+    lv_obj_t *fav_icos[ZVP_FAV_SLOT_COUNT];
+    lv_obj_t *fav_titles[ZVP_FAV_SLOT_COUNT];
+    lv_obj_t *fav_vals[ZVP_FAV_SLOT_COUNT];
+    lv_obj_t *fav_dots[ZVP_FAV_SLOT_COUNT];
+#endif
 } zvp_tools_ui_ctx_t;
 
 static zvp_tools_ui_ctx_t s_tools;
@@ -159,6 +204,9 @@ static void trigger_mini_widget_toggle(zvp_runtime_t *rt, const char *src)
 
 static lv_obj_t *tools_first_focus(void)
 {
+#if ZVP_TOOLS_FAV_MODE
+    if (s_tools.fav_cards[0]) return s_tools.fav_cards[0];
+#endif
     if (s_tools.top_primary[0]) return s_tools.top_primary[0];
 #if ZVP_FEAT_SOUND
     return s_tools.btn_snd_enable;
@@ -319,7 +367,7 @@ static void on_fbrk_cfg_clicked(lv_event_t *e)
 }
 #endif
 
-#if ZVP_FEAT_DOUBLE_EXP
+#if ZVP_FEAT_DOUBLE_EXP && !ZVP_TOOLS_FAV_MODE
 static void on_dexp_arm_clicked(lv_event_t *e)
 {
     (void)e;
@@ -388,7 +436,7 @@ static void on_snd_test_clicked(lv_event_t *e)
 }
 #endif /* ZVP_FEAT_SOUND */
 
-#if ZVP_FEAT_FOCUS_BRACKET || ZVP_FEAT_FILM_BRACKET || ZVP_FEAT_DOUBLE_EXP
+#if (ZVP_FEAT_FOCUS_BRACKET || ZVP_FEAT_FILM_BRACKET || ZVP_FEAT_DOUBLE_EXP) && !ZVP_TOOLS_FAV_MODE
 /* 上排紧凑工具卡：按启用列数自动等宽排布 (1=608 / 2=299 / 3=196, gap=10) */
 static void build_top_card(lv_obj_t *parent, int col, int total_cols,
                            lv_obj_t **out_card, lv_obj_t **out_badge, lv_obj_t **out_badge_lbl,
@@ -445,6 +493,297 @@ static void build_top_card(lv_obj_t *parent, int col, int total_cols,
 }
 #endif
 
+#if ZVP_TOOLS_FAV_MODE
+static void fav_load_slots(void)
+{
+    static const uint8_t k_def[ZVP_FAV_SLOT_COUNT] = {
+        ZVP_FAV_LUT_DRAWER,
+        ZVP_FAV_HIRES,
+        ZVP_FAV_RECLOCK,
+        ZVP_FAV_FALSE_COLOR,
+        ZVP_FAV_ASPECT,
+        ZVP_FAV_DEXP,
+    };
+    memcpy(s_tools.fav_slots, k_def, sizeof(k_def));
+
+    FILE *f = fopen(ZVP_FAV_FILE_PATH, "rb");
+    if (!f) return;
+    uint8_t buf[10];
+    size_t n = fread(buf, 1, sizeof(buf), f);
+    fclose(f);
+    if (n != sizeof(buf)) return;
+    uint32_t magic = ((uint32_t)buf[0]) |
+                     ((uint32_t)buf[1] << 8) |
+                     ((uint32_t)buf[2] << 16) |
+                     ((uint32_t)buf[3] << 24);
+    if (magic != ZVP_FAV_MAGIC) return;
+    for (int i = 0; i < ZVP_FAV_SLOT_COUNT; ++i) {
+        if (buf[4 + i] < ZVP_FAV_ACTION_COUNT) {
+            s_tools.fav_slots[i] = buf[4 + i];
+        }
+    }
+}
+
+static void fav_save_slots(void)
+{
+    (void)mkdir("/setting/zvp", 0755);
+    FILE *f = fopen(ZVP_FAV_FILE_PATH, "wb");
+    if (!f) return;
+    uint8_t buf[10];
+    buf[0] = (uint8_t)(ZVP_FAV_MAGIC & 0xFFu);
+    buf[1] = (uint8_t)((ZVP_FAV_MAGIC >> 8) & 0xFFu);
+    buf[2] = (uint8_t)((ZVP_FAV_MAGIC >> 16) & 0xFFu);
+    buf[3] = (uint8_t)((ZVP_FAV_MAGIC >> 24) & 0xFFu);
+    memcpy(buf + 4, s_tools.fav_slots, ZVP_FAV_SLOT_COUNT);
+    (void)fwrite(buf, 1, sizeof(buf), f);
+    fclose(f);
+}
+
+static const char *fav_action_icon(uint8_t id)
+{
+    switch ((zvp_fav_action_t)id) {
+        case ZVP_FAV_LUT_DRAWER:  return ZVP_MICO_MON_LUT;
+        case ZVP_FAV_HIRES:       return ZVP_MICO_CAMERA;
+        case ZVP_FAV_RECLOCK:     return ZVP_MICO_LOCK;
+        case ZVP_FAV_FALSE_COLOR: return ZVP_MICO_PALETTE;
+        case ZVP_FAV_ASPECT:      return ZVP_MICO_ASPECT;
+        case ZVP_FAV_DEXP:        return ZVP_MICO_DEXP;
+        case ZVP_FAV_META:        return ZVP_MICO_META;
+        case ZVP_FAV_PB_FOCUS:    return ZVP_MICO_FOCUS;
+        case ZVP_FAV_SKIP_SQ:     return ZVP_MICO_CTRL;
+        case ZVP_FAV_TEMP:        return ZVP_MICO_SYS;
+        case ZVP_FAV_MON_LUT:     return ZVP_MICO_MON_LUT;
+        case ZVP_FAV_CAL_LCD:     return ZVP_MICO_CAL;
+        default:                  return ZVP_MICO_SYS;
+    }
+}
+
+static const char *fav_action_title(uint8_t id)
+{
+    switch ((zvp_fav_action_t)id) {
+        case ZVP_FAV_LUT_DRAWER:  return "Cajon LUT";
+        case ZVP_FAV_HIRES:       return "Muestreo Video";
+        case ZVP_FAV_RECLOCK:     return "Bloqueo Rec";
+        case ZVP_FAV_FALSE_COLOR: return "Falso Color";
+        case ZVP_FAV_ASPECT:      return "Aspecto";
+        case ZVP_FAV_DEXP:        return "Doble Exp";
+        case ZVP_FAV_META:        return "Metadatos";
+        case ZVP_FAV_PB_FOCUS:    return "Cuadro Foco";
+        case ZVP_FAV_SKIP_SQ:     return "Saltar S&Q";
+        case ZVP_FAV_TEMP:        return "Temperatura";
+        case ZVP_FAV_MON_LUT:     return "Monitor LUT";
+        case ZVP_FAV_CAL_LCD:     return "Calib. LCD";
+        default:                  return "Acceso";
+    }
+}
+
+static void fav_action_status(const zvp_runtime_t *rt, uint8_t id, char *out, size_t cap, bool *out_active)
+{
+    bool act = false;
+    snprintf(out, cap, "OFF");
+    if (!rt) {
+        if (out_active) *out_active = false;
+        return;
+    }
+    switch ((zvp_fav_action_t)id) {
+        case ZVP_FAV_LUT_DRAWER:
+#if ZVP_FEAT_LUT
+            if (rt->lut.active_sel > 0u && rt->lut.active_sel < rt->lut.num_slots) {
+                act = true;
+                const char *nm = zvp_lut_slot_name(&rt->lut, rt->lut.active_sel);
+                snprintf(out, cap, "%s", (nm && nm[0]) ? nm : "LUT ON");
+            } else {
+                snprintf(out, cap, "Original");
+            }
+#endif
+            break;
+        case ZVP_FAV_HIRES:
+#if ZVP_FEAT_HIRES
+            if (rt->hires.mode == ZVP_HIRES_MODE_OFF) {
+                snprintf(out, cap, "Original");
+            } else if (rt->hires.mode == ZVP_HIRES_MODE_49K_4K_150M) {
+                act = true;
+                snprintf(out, cap, "4.9K -> 4K 150M");
+            } else if (zvp_hires_is_49k_mode(rt->hires.mode)) {
+                act = true;
+                snprintf(out, cap, "4.9K Activo");
+            } else if (rt->hires.mode >= ZVP_HIRES_MODE_HD_10B_422_50M) {
+                act = true;
+                snprintf(out, cap, "HD 10-bit 4:2:2");
+            } else {
+                act = true;
+                snprintf(out, cap, "HD Binning");
+            }
+#endif
+            break;
+        case ZVP_FAV_RECLOCK:
+#if ZVP_FEAT_REC_LOCK
+            if (rt->rec_lock.mode == ZVP_REC_LOCK_AWB) { act = true; snprintf(out, cap, "AWB"); }
+            else if (rt->rec_lock.mode == ZVP_REC_LOCK_AE) { act = true; snprintf(out, cap, "AE"); }
+            else if (rt->rec_lock.mode == ZVP_REC_LOCK_BOTH) { act = true; snprintf(out, cap, "AWB + AE"); }
+            else { snprintf(out, cap, "OFF"); }
+#endif
+            break;
+        case ZVP_FAV_FALSE_COLOR:
+#if ZVP_FEAT_COLOR_CAL
+            act = rt->color_cal.false_color;
+            snprintf(out, cap, act ? "ON" : "OFF");
+#endif
+            break;
+        case ZVP_FAV_ASPECT:
+#if ZVP_FEAT_ASPECT
+            act = rt->aspect.enabled;
+            snprintf(out, cap, act ? "ON" : "OFF");
+#endif
+            break;
+        case ZVP_FAV_DEXP:
+#if ZVP_FEAT_DOUBLE_EXP
+            act = zvp_dexp_is_active(&rt->dexp);
+            snprintf(out, cap, act ? "Armado" : "Abrir >");
+#endif
+            break;
+        case ZVP_FAV_META:
+#if ZVP_FEAT_VIDEO_META
+            act = rt->video_meta.enabled;
+            snprintf(out, cap, act ? "ON (.JSON)" : "OFF");
+#endif
+            break;
+        case ZVP_FAV_PB_FOCUS:
+#if ZVP_FEAT_PB_FOCUS
+            act = rt->pb_focus_enabled;
+            snprintf(out, cap, act ? "ON" : "OFF");
+#endif
+            break;
+        case ZVP_FAV_SKIP_SQ:
+            act = rt->input.skip_sq_enabled;
+            snprintf(out, cap, act ? "ON" : "OFF");
+            break;
+        case ZVP_FAV_TEMP:
+            act = rt->temp_display_enabled;
+            snprintf(out, cap, act ? "ON" : "OFF");
+            break;
+        case ZVP_FAV_MON_LUT:
+#if ZVP_FEAT_COLOR_CAL
+            act = (rt->color_cal.monitor_lut > ZVP_CAL_MON_OFF &&
+                   rt->color_cal.monitor_lut < ZVP_CAL_MON_COUNT);
+            snprintf(out, cap, act ? zvp_cal_monitor_label(rt->color_cal.monitor_lut, false) : "OFF");
+#endif
+            break;
+        case ZVP_FAV_CAL_LCD:
+#if ZVP_FEAT_COLOR_CAL
+            act = rt->color_cal.enabled;
+            snprintf(out, cap, act ? "ON" : "OFF");
+#endif
+            break;
+        default:
+            break;
+    }
+    if (out_active) *out_active = act;
+}
+
+static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
+{
+    if (!ui || !rt || idx < 0 || idx >= ZVP_FAV_SLOT_COUNT) return;
+    if (s_tools.fav_edit_mode) {
+        s_tools.fav_slots[idx] = (uint8_t)((s_tools.fav_slots[idx] + 1u) % ZVP_FAV_ACTION_COUNT);
+        fav_save_slots();
+        zvp_ui_refresh(ui);
+        return;
+    }
+
+    uint8_t id = s_tools.fav_slots[idx];
+    switch ((zvp_fav_action_t)id) {
+        case ZVP_FAV_LUT_DRAWER:
+#if ZVP_FEAT_LUT
+            rt->input.menu_visible = false;
+            rt->input.lut_drawer_open = true;
+            zvp_ui_set_visible(ui, false);
+            zvp_ui_overlay_lut_drawer_on_open(ui, rt);
+            zvp_ui_sync_overlay(ui);
+#endif
+            return;
+        case ZVP_FAV_HIRES:
+            zvp_ui_switch_page(ui, ZVP_PAGE_IMAGING);
+            return;
+        case ZVP_FAV_RECLOCK:
+#if ZVP_FEAT_REC_LOCK
+            (void)zvp_rec_lock_cycle_mode(&rt->rec_lock, zvp_monotonic_ms());
+            zvp_runtime_save_prefs();
+#endif
+            break;
+        case ZVP_FAV_FALSE_COLOR:
+#if ZVP_FEAT_COLOR_CAL
+            (void)zvp_color_cal_set_false_color(&rt->color_cal, !rt->color_cal.false_color, true, zvp_monotonic_ms());
+#endif
+            break;
+        case ZVP_FAV_ASPECT:
+#if ZVP_FEAT_ASPECT
+            zvp_aspect_set_enabled(&rt->aspect, !rt->aspect.enabled);
+            zvp_aspect_recompute(&rt->aspect, zvp_input_is_ui_rotated_180(&rt->input));
+            zvp_runtime_save_prefs();
+            zvp_ui_sync_overlay(ui);
+#endif
+            break;
+        case ZVP_FAV_DEXP:
+#if ZVP_FEAT_DOUBLE_EXP
+            tools_enter_subpage(ui, ZVP_TOOL_SUB_DEXP_CFG);
+#endif
+            return;
+        case ZVP_FAV_META:
+#if ZVP_FEAT_VIDEO_META
+            (void)zvp_video_meta_toggle(&rt->video_meta);
+#endif
+            break;
+        case ZVP_FAV_PB_FOCUS:
+#if ZVP_FEAT_PB_FOCUS
+            rt->pb_focus_enabled = !rt->pb_focus_enabled;
+            zvp_pb_focus_set_enabled(rt->pb_focus_enabled);
+            zvp_runtime_save_prefs();
+#endif
+            break;
+        case ZVP_FAV_SKIP_SQ:
+            zvp_input_set_skip_sq_enabled(&rt->input, !rt->input.skip_sq_enabled);
+            zvp_runtime_save_prefs();
+            break;
+        case ZVP_FAV_TEMP:
+            rt->temp_display_enabled = !rt->temp_display_enabled;
+            zvp_runtime_save_prefs();
+            zvp_ui_sync_overlay(ui);
+            break;
+        case ZVP_FAV_MON_LUT:
+            zvp_ui_switch_page(ui, ZVP_PAGE_DISPLAY);
+            return;
+        case ZVP_FAV_CAL_LCD:
+#if ZVP_FEAT_COLOR_CAL
+            (void)zvp_color_cal_set_enabled(&rt->color_cal, !rt->color_cal.enabled, true, zvp_monotonic_ms());
+#endif
+            break;
+        default:
+            break;
+    }
+    zvp_ui_refresh(ui);
+}
+
+static void on_fav_edit_clicked(lv_event_t *e)
+{
+    (void)e;
+    zvp_runtime_t *rt = zvp_runtime_get();
+    if (!rt) return;
+    s_tools.fav_edit_mode = !s_tools.fav_edit_mode;
+    zvp_ui_set_focus_obj(&rt->ui, s_tools.btn_fav_edit);
+    zvp_ui_refresh(&rt->ui);
+}
+
+static void on_fav_slot_clicked(lv_event_t *e)
+{
+    int idx = (int)(uintptr_t)lv_event_get_user_data(e);
+    zvp_runtime_t *rt = zvp_runtime_get();
+    if (!rt) return;
+    zvp_ui_set_focus_obj(&rt->ui, s_tools.fav_cards[idx]);
+    fav_trigger_slot(&rt->ui, rt, idx);
+}
+#endif /* ZVP_TOOLS_FAV_MODE */
+
 static void tools_build(zvp_ui_t *ui, lv_obj_t *page)
 {
     (void)ui;
@@ -465,6 +804,75 @@ static void tools_build(zvp_ui_t *ui, lv_obj_t *page)
                           (ZVP_FEAT_DOUBLE_EXP ? 1 : 0);
     (void)top_total;
 
+#if ZVP_TOOLS_FAV_MODE
+    fav_load_slots();
+    s_tools.fav_edit_mode = false;
+
+    /* Cabecera compacta de Fav: estado izq + boton Editar der */
+    s_tools.lbl_fav_hint = zvp_ui_make_label(s_tools.bento_box, "Accesos rapidos",
+                                             &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
+    lv_obj_set_pos(s_tools.lbl_fav_hint, 18, 12);
+
+    s_tools.btn_fav_edit = lv_button_create(s_tools.bento_box);
+    lv_obj_set_pos(s_tools.btn_fav_edit, 532, 6);
+    lv_obj_set_size(s_tools.btn_fav_edit, 92, 30);
+    zvp_ui_style_m1_mini_btn(s_tools.btn_fav_edit, ZVP_UI_TONE_NEUTRAL);
+    lv_obj_add_event_cb(s_tools.btn_fav_edit, on_fav_edit_clicked, LV_EVENT_CLICKED, NULL);
+    s_tools.lbl_fav_edit = zvp_ui_make_label(s_tools.btn_fav_edit, "Editar",
+                                             &zvp_font_zh18, ZVP_COLOR_WHITE);
+    lv_obj_center(s_tools.lbl_fav_edit);
+
+    /* Grilla 2x3 sin scroll (6 tarjetas Apple 299x102, gap 10) */
+    for (int i = 0; i < ZVP_FAV_SLOT_COUNT; ++i) {
+        int col = i % 2;
+        int row = i / 2;
+        int32_t x = 16 + col * 309;
+        int32_t y = 44 + row * 108;
+
+        lv_obj_t *card = lv_button_create(s_tools.bento_box);
+        lv_obj_set_pos(card, x, y);
+        lv_obj_set_size(card, 299, 100);
+        lv_obj_set_style_bg_color(card, ZVP_COLOR_M1_CARD, 0);
+        lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(card, ZVP_COLOR_M1_BTN_BG, LV_STATE_PRESSED);
+        lv_obj_set_style_border_width(card, 0, 0);
+        lv_obj_set_style_radius(card, 10, 0);
+        lv_obj_set_style_pad_all(card, 0, 0);
+        lv_obj_set_style_shadow_width(card, 0, 0);
+        lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+        zvp_ui_apply_focus_ring(card);
+        lv_obj_add_event_cb(card, on_fav_slot_clicked, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
+
+        lv_obj_t *ico = zvp_ui_make_label(card, ZVP_MICO_SYS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ico, 14, 16);
+
+        lv_obj_t *ttl = zvp_ui_make_label(card, "", &zvp_font_zh20, ZVP_COLOR_WHITE);
+        lv_obj_set_pos(ttl, 42, 14);
+        lv_obj_set_width(ttl, 226);
+        lv_label_set_long_mode(ttl, LV_LABEL_LONG_CLIP);
+
+        lv_obj_t *dot = lv_obj_create(card);
+        lv_obj_set_pos(dot, 276, 18);
+        lv_obj_set_size(dot, 8, 8);
+        lv_obj_set_style_bg_color(dot, ZVP_COLOR_FOCUS_AMBER, 0);
+        lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+        lv_obj_set_style_border_width(dot, 0, 0);
+        lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+        lv_obj_clear_flag(dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(dot, LV_OBJ_FLAG_HIDDEN);
+
+        lv_obj_t *val = zvp_ui_make_label(card, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
+        lv_obj_set_pos(val, 14, 62);
+        lv_obj_set_width(val, 270);
+        lv_label_set_long_mode(val, LV_LABEL_LONG_CLIP);
+
+        s_tools.fav_cards[i]  = card;
+        s_tools.fav_icos[i]   = ico;
+        s_tools.fav_titles[i] = ttl;
+        s_tools.fav_vals[i]   = val;
+        s_tools.fav_dots[i]   = dot;
+    }
+#else
 #if ZVP_FEAT_FOCUS_BRACKET
     {
         int col = s_tools.top_col_count++;
@@ -616,6 +1024,7 @@ static void tools_build(zvp_ui_t *ui, lv_obj_t *page)
 
     zvp_ui_share_subpage_build(ui, page, tools_exit_to_bento);
 #endif /* ZVP_FEAT_FILE_SHARE */
+#endif /* ZVP_TOOLS_FAV_MODE */
 
 #if ZVP_FEAT_FOCUS_BRACKET
     s_tools.sub_fb = lv_obj_create(page);
@@ -680,6 +1089,43 @@ static void tools_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
 {
     if (!rt || !s_tools.bento_box) return;
     (void)ui;
+
+#if ZVP_TOOLS_FAV_MODE
+    zvp_ui_set_label_if_changed(s_tools.lbl_fav_hint,
+                                s_tools.fav_edit_mode ? "Toca un slot para cambiar" : "Accesos rapidos");
+    zvp_ui_set_text_color_if_changed(s_tools.lbl_fav_hint,
+                                     s_tools.fav_edit_mode ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_TEXT_SUB);
+    zvp_ui_set_mini_btn_tone(s_tools.btn_fav_edit,
+                             s_tools.fav_edit_mode ? ZVP_UI_TONE_AMBER : ZVP_UI_TONE_NEUTRAL);
+    zvp_ui_set_label_if_changed(s_tools.lbl_fav_edit, s_tools.fav_edit_mode ? "Listo" : "Editar");
+
+    for (int i = 0; i < ZVP_FAV_SLOT_COUNT; ++i) {
+        if (!s_tools.fav_cards[i]) continue;
+        uint8_t id = s_tools.fav_slots[i];
+        char vbuf[40];
+        bool act = false;
+        fav_action_status(rt, id, vbuf, sizeof(vbuf), &act);
+
+        zvp_ui_set_label_if_changed(s_tools.fav_icos[i], fav_action_icon(id));
+        zvp_ui_set_label_if_changed(s_tools.fav_titles[i], fav_action_title(id));
+
+        if (s_tools.fav_edit_mode) {
+            zvp_ui_set_label_if_changed(s_tools.fav_vals[i], "< Cambiar >");
+            zvp_ui_set_text_color_if_changed(s_tools.fav_vals[i], ZVP_COLOR_FOCUS_AMBER);
+            zvp_ui_set_hidden_if_changed(s_tools.fav_dots[i], true);
+            zvp_ui_set_text_color_if_changed(s_tools.fav_icos[i], ZVP_COLOR_FOCUS_AMBER);
+        } else {
+            zvp_ui_set_label_if_changed(s_tools.fav_vals[i], vbuf);
+            zvp_ui_set_text_color_if_changed(s_tools.fav_vals[i], act ? ZVP_COLOR_WHITE : ZVP_COLOR_TEXT_SUB);
+            zvp_ui_set_hidden_if_changed(s_tools.fav_dots[i], !act);
+            zvp_ui_set_text_color_if_changed(s_tools.fav_icos[i], act ? ZVP_COLOR_WHITE : ZVP_COLOR_TEXT_SUB_B1);
+        }
+    }
+#if ZVP_FEAT_DOUBLE_EXP
+    zvp_ui_dexp_subpage_refresh(ui, rt);
+#endif
+    return;
+#endif /* ZVP_TOOLS_FAV_MODE */
 
 #if ZVP_FEAT_FOCUS_BRACKET
     char fbs[96];
@@ -896,6 +1342,7 @@ static bool tools_handle_modal_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act
     return false;
 }
 
+#if !ZVP_TOOLS_FAV_MODE
 static bool tools_find_top_col(lv_obj_t *obj, int *out_col, bool *out_is_cfg)
 {
     for (int c = 0; c < s_tools.top_col_count; ++c) {
@@ -968,10 +1415,51 @@ static void tools_trigger_cfg(int col)
 #endif
     (void)col;
 }
+#endif /* !ZVP_TOOLS_FAV_MODE */
 
 static bool tools_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
 {
     lv_obj_t *cur = ui->focused_obj;
+
+#if ZVP_TOOLS_FAV_MODE
+    if (cur == s_tools.btn_fav_edit) {
+        if (act_mask & ZVP_ACT_NAV_UP) {
+            zvp_ui_shell_focus_active_tab(ui);
+        } else if (act_mask & (ZVP_ACT_NAV_DOWN | ZVP_ACT_DIAL_NEXT)) {
+            zvp_ui_set_focus_obj(ui, s_tools.fav_cards[1]);
+        } else if (act_mask & (ZVP_ACT_NAV_LEFT | ZVP_ACT_DIAL_PREV)) {
+            zvp_ui_set_focus_obj(ui, s_tools.fav_cards[0]);
+        } else if (act_mask & ZVP_ACT_NAV_ENTER) {
+            on_fav_edit_clicked(NULL);
+        }
+        return true;
+    }
+    for (int i = 0; i < ZVP_FAV_SLOT_COUNT; ++i) {
+        if (cur != s_tools.fav_cards[i]) continue;
+        int col = i % 2;
+        int row = i / 2;
+        if (act_mask & ZVP_ACT_NAV_UP) {
+            if (row > 0) zvp_ui_set_focus_obj(ui, s_tools.fav_cards[(row - 1) * 2 + col]);
+            else if (col == 1 && s_tools.btn_fav_edit) zvp_ui_set_focus_obj(ui, s_tools.btn_fav_edit);
+            else zvp_ui_shell_focus_active_tab(ui);
+        } else if (act_mask & ZVP_ACT_NAV_DOWN) {
+            if (row < 2) zvp_ui_set_focus_obj(ui, s_tools.fav_cards[(row + 1) * 2 + col]);
+        } else if (act_mask & ZVP_ACT_NAV_LEFT) {
+            if (col == 1) zvp_ui_set_focus_obj(ui, s_tools.fav_cards[i - 1]);
+        } else if (act_mask & ZVP_ACT_NAV_RIGHT) {
+            if (col == 0) zvp_ui_set_focus_obj(ui, s_tools.fav_cards[i + 1]);
+        } else if (act_mask & ZVP_ACT_DIAL_PREV) {
+            zvp_ui_set_focus_obj(ui, s_tools.fav_cards[(i + ZVP_FAV_SLOT_COUNT - 1) % ZVP_FAV_SLOT_COUNT]);
+        } else if (act_mask & ZVP_ACT_DIAL_NEXT) {
+            zvp_ui_set_focus_obj(ui, s_tools.fav_cards[(i + 1) % ZVP_FAV_SLOT_COUNT]);
+        } else if (act_mask & ZVP_ACT_NAV_ENTER) {
+            fav_trigger_slot(ui, rt, i);
+        }
+        return true;
+    }
+    return false;
+#endif /* ZVP_TOOLS_FAV_MODE */
+
     int col = 0;
     bool is_cfg = false;
 
@@ -1094,6 +1582,9 @@ static bool tools_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
 static void tools_on_leave(zvp_ui_t *ui, zvp_runtime_t *rt)
 {
     (void)rt;
+#if ZVP_TOOLS_FAV_MODE
+    s_tools.fav_edit_mode = false;
+#endif
 #if ZVP_FEAT_FOCUS_BRACKET
     zvp_ui_fb_reset_state();
 #endif
