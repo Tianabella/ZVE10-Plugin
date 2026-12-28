@@ -80,17 +80,6 @@ static void on_temp_clicked(lv_event_t *e)
     }
 }
 
-#if ZVP_FEAT_HIRES
-static void on_rec_cal_clicked(lv_event_t *e)
-{
-    (void)e;
-    zvp_runtime_t *rt = zvp_runtime_get();
-    if (rt) {
-        zvp_ui_overlay_rec_cal_open(&rt->ui);
-    }
-}
-#endif
-
 #if ZVP_FEAT_WIFI_SHELL
 static void trigger_wshell_toggle(zvp_runtime_t *rt, const char *src)
 {
@@ -305,17 +294,6 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_clear_flag(onset_dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
     lv_obj_t *lbl_onset = zvp_ui_make_label(info_card, "OnSet Rental", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
     lv_obj_set_pos(lbl_onset, 484, 32);
-
-#if ZVP_FEAT_HIRES
-    /* Boton temporal de calibracion de posicion del tiempo REC */
-    lv_obj_t *btn_rcal = lv_button_create(info_card);
-    lv_obj_set_pos(btn_rcal, 310, 22);
-    lv_obj_set_size(btn_rcal, 148, 40);
-    zvp_ui_style_m1_mini_btn(btn_rcal, ZVP_UI_TONE_AMBER);
-    lv_obj_add_event_cb(btn_rcal, on_rec_cal_clicked, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *lbl_rcal = zvp_ui_make_label(btn_rcal, "Calibrar REC", &zvp_font_zh18, ZVP_COLOR_WHITE);
-    lv_obj_center(lbl_rcal);
-#endif
 }
 
 static void system_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
@@ -477,25 +455,6 @@ static bool system_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
     return false;
 }
 
-#if ZVP_FEAT_HIRES
-static bool system_handle_modal_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
-{
-    (void)rt;
-    return zvp_ui_overlay_rec_cal_on_key(ui, act_mask);
-}
-
-static void system_on_leave(zvp_ui_t *ui, zvp_runtime_t *rt)
-{
-    (void)rt;
-    zvp_ui_overlay_rec_cal_close(ui, false);
-}
-
-static void system_reset_state(void)
-{
-    zvp_ui_overlay_rec_cal_close(NULL, false);
-}
-#endif
-
 const zvp_ui_page_ops_t g_zvp_ui_page_system = {
     .build             = system_build,
     .build_layers      = NULL,
@@ -503,13 +462,7 @@ const zvp_ui_page_ops_t g_zvp_ui_page_system = {
     .sync_overlay      = NULL,
     .get_initial_focus = system_initial_focus,
     .on_key            = system_on_key,
-#if ZVP_FEAT_HIRES
-    .handle_modal_key  = system_handle_modal_key,
-    .on_leave          = system_on_leave,
-    .reset_state       = system_reset_state,
-#else
     .handle_modal_key  = NULL,
     .on_leave          = NULL,
     .reset_state       = NULL,
-#endif
 };

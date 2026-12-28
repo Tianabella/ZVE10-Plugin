@@ -766,17 +766,15 @@ void zvp_ui_sync_overlay(zvp_ui_t *ui)
     bool show_awbl = false;
 #endif
 #if ZVP_FEAT_HIRES
-    bool rec_cal = zvp_ui_overlay_rec_cal_active();
     bool is_movie = false;
 #if ZVP_FEAT_ZOOM_LEVER
     {
         zvp_shoot_state_t ss;
         zvp_bridge_read_shoot_state(&ss);
-        is_movie = ss.valid && ss.movie_mode && !ss.camera_menu && !ss.playback;
+        is_movie = ss.valid && ss.movie_mode && !ss.recording && !ss.camera_menu && !ss.playback;
     }
 #endif
-    bool show_rec_time = rec_cal ||
-                         (!show_menu && !show_drawer && !pb_open && is_movie &&
+    bool show_rec_time = (!show_menu && !show_drawer && !pb_open && is_movie &&
                           rt->hires.mode != ZVP_HIRES_MODE_OFF);
 #else
     bool show_rec_time = false;
