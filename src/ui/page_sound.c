@@ -545,7 +545,7 @@ static const char *fav_action_icon(uint8_t id)
         case ZVP_FAV_LUT_DRAWER:  return ZVP_MICO_MON_LUT;
         case ZVP_FAV_HIRES:       return ZVP_MICO_CAMERA;
         case ZVP_FAV_RECLOCK:     return ZVP_MICO_LOCK;
-        case ZVP_FAV_FALSE_COLOR: return ZVP_MICO_PALETTE;
+        case ZVP_FAV_FALSE_COLOR: return ZVP_MICO_CAL;
         case ZVP_FAV_ASPECT:      return ZVP_MICO_ASPECT;
         case ZVP_FAV_DEXP:        return ZVP_MICO_DEXP;
         case ZVP_FAV_META:        return ZVP_MICO_META;
@@ -590,7 +590,7 @@ static void fav_action_status(const zvp_runtime_t *rt, uint8_t id, char *out, si
 #if ZVP_FEAT_LUT
             if (rt->lut.active_sel > 0u && rt->lut.active_sel < rt->lut.num_slots) {
                 act = true;
-                const char *nm = zvp_lut_slot_name(&rt->lut, rt->lut.active_sel);
+                const char *nm = rt->lut.look_names[rt->lut.active_sel];
                 snprintf(out, cap, "%s", (nm && nm[0]) ? nm : "LUT ON");
             } else {
                 snprintf(out, cap, "Original");
@@ -666,7 +666,7 @@ static void fav_action_status(const zvp_runtime_t *rt, uint8_t id, char *out, si
 #if ZVP_FEAT_COLOR_CAL
             act = (rt->color_cal.monitor_lut > ZVP_CAL_MON_OFF &&
                    rt->color_cal.monitor_lut < ZVP_CAL_MON_COUNT);
-            snprintf(out, cap, act ? zvp_cal_monitor_label(rt->color_cal.monitor_lut, false) : "OFF");
+            snprintf(out, cap, "%s", act ? zvp_cal_monitor_label(rt->color_cal.monitor_lut, false) : "OFF");
 #endif
             break;
         case ZVP_FAV_CAL_LCD:
@@ -1458,7 +1458,7 @@ static bool tools_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
         return true;
     }
     return false;
-#endif /* ZVP_TOOLS_FAV_MODE */
+#else /* !ZVP_TOOLS_FAV_MODE */
 
     int col = 0;
     bool is_cfg = false;
@@ -1577,6 +1577,7 @@ static bool tools_on_key(zvp_ui_t *ui, zvp_runtime_t *rt, uint32_t act_mask)
     }
 #endif
     return false;
+#endif /* ZVP_TOOLS_FAV_MODE */
 }
 
 static void tools_on_leave(zvp_ui_t *ui, zvp_runtime_t *rt)
