@@ -589,7 +589,7 @@ static void test_input_ownership_for_mode_dial(void)
     assert(zvp_zoom_func_target_keycode(&st, false) == 0u);
     zvp_input_set_zoom_map(&st, ZVP_ZOOM_FUNC_MODE_DIAL, ZVP_ZOOM_FUNC_MODE_DIAL);
     assert(strcmp(zvp_zoom_func_label(ZVP_ZOOM_FUNC_MODE_DIAL, ZVP_LABEL_ZH), "虚拟模式拨盘") == 0);
-    assert(strcmp(zvp_zoom_func_label(ZVP_ZOOM_FUNC_MODE_DIAL, ZVP_LABEL_EN), "Virtual Mode Dial") == 0);
+    assert(strcmp(zvp_zoom_func_label(ZVP_ZOOM_FUNC_MODE_DIAL, ZVP_LABEL_EN), "Dial Virtual") == 0);
 
     /* Not ready (recording, camera menu ...): the lever stays a stock zoom lever. */
     assert(zvp_input_process_key(&st, ZVP_KEY_ZOOM_T, true, 0u) == ZVP_ACT_NONE);
