@@ -33,6 +33,74 @@ static bool s_submode = false;
 static zvp_ui_page_t s_vis_pages[ZVP_PAGE_COUNT];
 static int s_vis_page_cnt = 0;
 
+/* Modal global de ayuda [?] a pantalla completa (640x428) */
+static lv_obj_t *s_help_modal = NULL;
+static lv_obj_t *s_help_title = NULL;
+static lv_obj_t *s_help_body = NULL;
+
+static const char *help_title_for_page(zvp_ui_page_t page)
+{
+    switch (page) {
+        case ZVP_PAGE_DISPLAY: return "Ayuda · Pantalla";
+        case ZVP_PAGE_IMAGING: return "Ayuda · Imagen";
+        case ZVP_PAGE_TOOLS:   return "Ayuda · Herramientas";
+        case ZVP_PAGE_CONTROL: return "Ayuda · Control";
+        case ZVP_PAGE_SYSTEM:  return "Ayuda · Sistema";
+        default:               return "Ayuda";
+    }
+}
+
+static const char *help_text_for_page(zvp_ui_page_t page)
+{
+    switch (page) {
+        case ZVP_PAGE_DISPLAY:
+            return "Calib. LCD: ajusta color y brillo solo en la pantalla trasera (no afecta archivos).\n\n"
+                   "Aspecto: activa guias y mascaras (2.39:1, 9:16, tercios) sobre el visor.\n\n"
+                   "Monitor LUT / Falso Color: previsualiza S-Log/HLG corregido o mapa de exposicion.\n\n"
+                   "Panel Color / Cuadro Foco: mantiene Fn para ajustar tono en vivo y muestra punto AF al revisar fotos.";
+        case ZVP_PAGE_IMAGING:
+            return "Muestreo Video: sube 4K a 150M (reproduce en camara) o activa 1080p 10-bit 4:2:2 / Binning sin recorte.\n\n"
+                   "Bloqueo Rec: congela AWB y/o AE al pulsar REC y los libera al detener.\n\n"
+                   "Metadatos: guarda un .JSON junto a cada MP4 con el perfil y ajuste usado.\n\n"
+                   "Bits RAW / Mejora AWB: configura 12/14 bits en foto RAW y suaviza el balance automatico.";
+        case ZVP_PAGE_TOOLS:
+            return "Doble Exposicion: fusiona 2 fotos dentro de la camara con vista guia en vivo.\n\n"
+                   "1) Elige modo de fusion, opacidad y calidad.\n"
+                   "2) Pulsa Iniciar y toma la foto 1.\n"
+                   "3) Cambia el filtro si quieres y toma la foto 2 para mezclarlas conservando EXIF.";
+        case ZVP_PAGE_CONTROL:
+            return "Palanca Zoom W/T: asigna atajos o el Dial Virtual P/A/S/M a la palanca de zoom.\n\n"
+                   "Tecla C1 / Mantener Fn: elige toque corto o mantener 1s para abrir el menu o filtros.\n\n"
+                   "Saltar Modo S&Q: alterna directo Foto <-> Video sin pasar por S&Q ni cortar Timecode.\n\n"
+                   "Deslizar Izq / Tactil Menu: abre filtros desde el borde izquierdo y activa tactil en el menu Sony.";
+        case ZVP_PAGE_SYSTEM:
+            return "Auto Giro 180°: rota controles y tactil al girar la pantalla en modo selfie.\n\n"
+                   "Temperatura: muestra temperatura de cuerpo y bateria arriba a la derecha.\n\n"
+                   "Reset Seguro: toca dos veces para devolver todos los ajustes a fabrica.\n\n"
+                   "Emergencia: sin SD o con archivo ZVP_OFF en la raiz de la SD, la camara inicia 100% original.";
+        default:
+            return "";
+    }
+}
+
+static void on_help_close_clicked(lv_event_t *e)
+{
+    (void)e;
+    if (s_help_modal) {
+        zvp_ui_set_hidden_if_changed(s_help_modal, true);
+    }
+}
+
+static void on_help_open_clicked(lv_event_t *e)
+{
+    (void)e;
+    zvp_runtime_t *rt = zvp_runtime_get();
+    if (!rt || !s_help_modal) return;
+    zvp_ui_set_label_if_changed(s_help_title, help_title_for_page(rt->ui.active_page));
+    zvp_ui_set_label_if_changed(s_help_body, help_text_for_page(rt->ui.active_page));
+    zvp_ui_set_hidden_if_changed(s_help_modal, false);
+}
+
 static void init_vis_pages(void)
 {
     s_vis_page_cnt = 0;
@@ -56,14 +124,12 @@ static void update_tab_visuals(zvp_ui_t *ui)
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {
         bool act = ((int)ui->active_page == i);
         if (ui->tab_btns[i]) {
-            zvp_ui_set_bg_color_if_changed(ui->tab_btns[i],
-                                           act ? ZVP_COLOR_M1_CARD : ZVP_COLOR_BG_BLACK);
-            zvp_ui_set_bg_opa_if_changed(ui->tab_btns[i],
-                                         act ? LV_OPA_COVER : LV_OPA_TRANSP);
+            zvp_ui_set_bg_color_if_changed(ui->tab_btns[i], ZVP_COLOR_BG_BLACK);
+            zvp_ui_set_bg_opa_if_changed(ui->tab_btns[i], LV_OPA_TRANSP);
         }
         if (ui->tab_lbls[i]) {
             zvp_ui_set_text_color_if_changed(ui->tab_lbls[i],
-                                             act ? ZVP_COLOR_WHITE : ZVP_COLOR_TEXT_SUB);
+                                             act ? ZVP_COLOR_WHITE : ZVP_COLOR_TEXT_DIS);
         }
         if (ui->tab_inds[i]) {
             zvp_ui_set_hidden_if_changed(ui->tab_inds[i], !act);
@@ -213,8 +279,8 @@ void zvp_ui_build(zvp_ui_t *ui)
     lv_obj_clear_flag(top_sep, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
     init_vis_pages();
-    int tab_w = (s_vis_page_cnt <= 3) ? 140 : ((s_vis_page_cnt == 4) ? 120 : 100);
-    int tab_step = (s_vis_page_cnt <= 3) ? 148 : ((s_vis_page_cnt == 4) ? 124 : 102);
+    int tab_w = (s_vis_page_cnt <= 3) ? 130 : ((s_vis_page_cnt == 4) ? 108 : 88);
+    int tab_step = (s_vis_page_cnt <= 3) ? 136 : ((s_vis_page_cnt == 4) ? 112 : 90);
 
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {
         ui->tab_btns[i] = NULL;
@@ -225,27 +291,27 @@ void zvp_ui_build(zvp_ui_t *ui)
     for (int v = 0; v < s_vis_page_cnt; ++v) {
         int i = (int)s_vis_pages[v];
         lv_obj_t *tb = lv_button_create(ui->m1_topbar);
-        lv_obj_set_pos(tb, 14 + v * tab_step, 6);
+        lv_obj_set_pos(tb, 12 + v * tab_step, 6);
         lv_obj_set_size(tb, tab_w, 48);
         lv_obj_set_style_bg_color(tb, ZVP_COLOR_BG_BLACK, 0);
         lv_obj_set_style_bg_opa(tb, LV_OPA_TRANSP, 0);
         lv_obj_set_style_bg_color(tb, ZVP_COLOR_M1_BTN_BG, LV_STATE_PRESSED);
         lv_obj_set_style_bg_opa(tb, LV_OPA_COVER, LV_STATE_PRESSED);
         lv_obj_set_style_border_width(tb, 0, 0);
-        lv_obj_set_style_radius(tb, 4, 0);
+        lv_obj_set_style_radius(tb, 6, 0);
         lv_obj_set_style_pad_all(tb, 0, 0);
         lv_obj_set_style_shadow_width(tb, 0, 0);
         lv_obj_clear_flag(tb, LV_OBJ_FLAG_SCROLLABLE);
         zvp_ui_apply_focus_ring(tb);
         lv_obj_add_event_cb(tb, on_tab_clicked, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
 
-        lv_obj_t *lbl = zvp_ui_make_label(tb, k_tab_labels[i], &zvp_font_zh20, ZVP_COLOR_TEXT_SUB);
+        lv_obj_t *lbl = zvp_ui_make_label(tb, k_tab_labels[i], &zvp_font_zh20, ZVP_COLOR_TEXT_DIS);
         lv_obj_center(lbl);
 
         lv_obj_t *ind = lv_obj_create(tb);
-        lv_obj_set_pos(ind, 14, 45);
-        lv_obj_set_size(ind, tab_w - 28, 3);
-        lv_obj_set_style_bg_color(ind, ZVP_COLOR_FOCUS_AMBER, 0);
+        lv_obj_set_pos(ind, 18, 45);
+        lv_obj_set_size(ind, tab_w - 36, 2);
+        lv_obj_set_style_bg_color(ind, ZVP_COLOR_WHITE, 0);
         lv_obj_set_style_bg_opa(ind, LV_OPA_COVER, 0);
         lv_obj_set_style_border_width(ind, 0, 0);
         lv_obj_set_style_radius(ind, 0, 0);
@@ -257,13 +323,22 @@ void zvp_ui_build(zvp_ui_t *ui)
         ui->tab_inds[i] = ind;
     }
 
-    /* 右侧 [C1 ×] 关闭按钮（放大并内收避开边缘死区） */
+    /* Boton [?] de ayuda a pantalla completa (monocromo sobrio) */
+    lv_obj_t *btn_help = lv_button_create(ui->m1_topbar);
+    lv_obj_set_pos(btn_help, 496, 10);
+    lv_obj_set_size(btn_help, 38, 36);
+    zvp_ui_style_m1_mini_btn(btn_help, ZVP_UI_TONE_NEUTRAL);
+    lv_obj_add_event_cb(btn_help, on_help_open_clicked, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *hlp_lbl = zvp_ui_make_label(btn_help, "?", &zvp_font_zh20, ZVP_COLOR_TEXT_SUB);
+    lv_obj_center(hlp_lbl);
+
+    /* 右侧 [C1 ×] 关闭按钮 */
     ui->btn_close_pill = lv_button_create(ui->m1_topbar);
-    lv_obj_set_pos(ui->btn_close_pill, 532, 8);
-    lv_obj_set_size(ui->btn_close_pill, 94, 44);
+    lv_obj_set_pos(ui->btn_close_pill, 542, 10);
+    lv_obj_set_size(ui->btn_close_pill, 84, 36);
     zvp_ui_style_m1_mini_btn(ui->btn_close_pill, ZVP_UI_TONE_NEUTRAL);
     lv_obj_add_event_cb(ui->btn_close_pill, on_close_pill_clicked, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *cl_lbl = zvp_ui_make_label(ui->btn_close_pill, "C1 ×", &zvp_font_zh18, ZVP_COLOR_WHITE);
+    lv_obj_t *cl_lbl = zvp_ui_make_label(ui->btn_close_pill, "C1 x", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB_B1);
     lv_obj_center(cl_lbl);
 
     /* Bento / 子页主体区 (0, 56, 640, 372) */
@@ -304,6 +379,63 @@ void zvp_ui_build(zvp_ui_t *ui)
         }
     }
 
+    /* Modal global de ayuda [?] a pantalla completa (640x428) encima de m1_shell */
+    s_help_modal = lv_obj_create(ui->m1_shell);
+    lv_obj_set_pos(s_help_modal, 0, 0);
+    lv_obj_set_size(s_help_modal, ZVP_SCREEN_WIDTH, 428);
+    lv_obj_set_style_bg_color(s_help_modal, ZVP_COLOR_M1_CANVAS, 0);
+    lv_obj_set_style_bg_opa(s_help_modal, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(s_help_modal, 0, 0);
+    lv_obj_set_style_radius(s_help_modal, 0, 0);
+    lv_obj_set_style_pad_all(s_help_modal, 0, 0);
+    lv_obj_clear_flag(s_help_modal, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(s_help_modal, LV_OBJ_FLAG_HIDDEN);
+
+    lv_obj_t *h_top = lv_obj_create(s_help_modal);
+    lv_obj_set_pos(h_top, 0, 0);
+    lv_obj_set_size(h_top, ZVP_SCREEN_WIDTH, 56);
+    lv_obj_set_style_bg_color(h_top, ZVP_COLOR_BG_BLACK, 0);
+    lv_obj_set_style_bg_opa(h_top, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(h_top, 0, 0);
+    lv_obj_set_style_radius(h_top, 0, 0);
+    lv_obj_set_style_pad_all(h_top, 0, 0);
+    lv_obj_clear_flag(h_top, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t *h_dot = lv_obj_create(h_top);
+    lv_obj_set_pos(h_dot, 18, 24);
+    lv_obj_set_size(h_dot, 8, 8);
+    lv_obj_set_style_bg_color(h_dot, ZVP_COLOR_FOCUS_AMBER, 0);
+    lv_obj_set_style_bg_opa(h_dot, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(h_dot, 0, 0);
+    lv_obj_set_style_radius(h_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_clear_flag(h_dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+    s_help_title = zvp_ui_make_label(h_top, "Ayuda", &zvp_font_zh24, ZVP_COLOR_WHITE);
+    lv_obj_set_pos(s_help_title, 34, 14);
+
+    lv_obj_t *h_cls = lv_button_create(h_top);
+    lv_obj_set_pos(h_cls, 524, 10);
+    lv_obj_set_size(h_cls, 100, 36);
+    zvp_ui_style_m1_mini_btn(h_cls, ZVP_UI_TONE_NEUTRAL);
+    lv_obj_add_event_cb(h_cls, on_help_close_clicked, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *h_cls_lbl = zvp_ui_make_label(h_cls, "Cerrar", &zvp_font_zh18, ZVP_COLOR_WHITE);
+    lv_obj_center(h_cls_lbl);
+
+    lv_obj_t *h_card = lv_obj_create(s_help_modal);
+    lv_obj_set_pos(h_card, 16, 70);
+    lv_obj_set_size(h_card, 608, 342);
+    lv_obj_set_style_bg_color(h_card, ZVP_COLOR_M1_CARD, 0);
+    lv_obj_set_style_bg_opa(h_card, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(h_card, 0, 0);
+    lv_obj_set_style_radius(h_card, 10, 0);
+    lv_obj_set_style_pad_all(h_card, 18, 0);
+    lv_obj_add_event_cb(h_card, on_help_close_clicked, LV_EVENT_CLICKED, NULL);
+
+    s_help_body = zvp_ui_make_label(h_card, "", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_width(s_help_body, 572);
+    lv_label_set_long_mode(s_help_body, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_line_space(s_help_body, 4, 0);
+
     /* 独立透明层（透明工作台 / 运行态 HUD / Toast） */
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {
         if (k_page_ops[i] && k_page_ops[i]->build_layers) {
@@ -338,6 +470,9 @@ void zvp_ui_switch_page(zvp_ui_t *ui, zvp_ui_page_t page)
 {
     if (!ui || !ui->built || page >= ZVP_PAGE_COUNT || !k_page_ops[page]) {
         return;
+    }
+    if (s_help_modal) {
+        zvp_ui_set_hidden_if_changed(s_help_modal, true);
     }
     if (ui->active_page != page && ui->active_page < ZVP_PAGE_COUNT && k_page_ops[ui->active_page]) {
         const zvp_ui_page_ops_t *prev_ops = k_page_ops[ui->active_page];

@@ -64,13 +64,12 @@ void zvp_ui_style_mono_panel(lv_obj_t *obj, lv_opa_t bg_opa)
 
 void zvp_ui_style_m1_card(lv_obj_t *card, bool active)
 {
-    lv_obj_set_style_bg_color(card, active ? ZVP_COLOR_M1_CARD_ACT : ZVP_COLOR_M1_CARD, 0);
+    (void)active;
+    lv_obj_set_style_bg_color(card, ZVP_COLOR_M1_CARD, 0);
     lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(card, ZVP_COLOR_M1_BTN_BG, LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(card, 1, 0);
-    lv_obj_set_style_border_color(card, active ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_M1_BORDER, 0);
-    lv_obj_set_style_border_opa(card, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(card, 6, 0);
+    lv_obj_set_style_bg_color(card, lv_color_hex(0x333333), LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(card, 0, 0);
+    lv_obj_set_style_radius(card, 10, 0);
     lv_obj_set_style_pad_all(card, 0, 0);
     lv_obj_set_style_shadow_width(card, 0, 0);
     lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
@@ -82,19 +81,17 @@ void zvp_ui_set_m1_card_active(lv_obj_t *card, bool active)
     if (!card) {
         return;
     }
-    zvp_ui_set_bg_color_if_changed(card, active ? ZVP_COLOR_M1_CARD_ACT : ZVP_COLOR_M1_CARD);
-    zvp_ui_set_border_color_if_changed(card, active ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_M1_BORDER);
+    (void)active;
+    zvp_ui_set_bg_color_if_changed(card, ZVP_COLOR_M1_CARD);
 }
 
 void zvp_ui_style_m1_row(lv_obj_t *row)
 {
     lv_obj_set_style_bg_color(row, ZVP_COLOR_M1_CARD, 0);
     lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(row, ZVP_COLOR_M1_BTN_BG, LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(row, 1, 0);
-    lv_obj_set_style_border_color(row, ZVP_COLOR_M1_BORDER, 0);
-    lv_obj_set_style_border_opa(row, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(row, 6, 0);
+    lv_obj_set_style_bg_color(row, lv_color_hex(0x333333), LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(row, 0, 0);
+    lv_obj_set_style_radius(row, 10, 0);
     lv_obj_set_style_pad_all(row, 0, 0);
     lv_obj_set_style_shadow_width(row, 0, 0);
     lv_obj_clear_flag(row, LV_OBJ_FLAG_SCROLLABLE);
@@ -146,11 +143,9 @@ void zvp_ui_style_m1_mini_btn(lv_obj_t *btn, zvp_ui_tone_t tone)
     (void)fg;
     lv_obj_set_style_bg_color(btn, bg, 0);
     lv_obj_set_style_bg_opa(btn, LV_OPA_COVER, 0);
-    lv_obj_set_style_bg_color(btn, ZVP_COLOR_M1_BORDER, LV_STATE_PRESSED);
-    lv_obj_set_style_border_width(btn, 1, 0);
-    lv_obj_set_style_border_color(btn, bd, 0);
-    lv_obj_set_style_border_opa(btn, LV_OPA_COVER, 0);
-    lv_obj_set_style_radius(btn, 4, 0);
+    lv_obj_set_style_bg_color(btn, lv_color_hex(0x333333), LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(btn, 0, 0);
+    lv_obj_set_style_radius(btn, 7, 0);
     lv_obj_set_style_pad_all(btn, 0, 0);
     lv_obj_set_style_shadow_width(btn, 0, 0);
     lv_obj_clear_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
@@ -228,9 +223,9 @@ lv_obj_t *zvp_ui_make_m1_badge(lv_obj_t *parent, lv_obj_t **out_lbl)
     lv_obj_set_height(badge, 22);
     lv_obj_set_width(badge, LV_SIZE_CONTENT);
     lv_obj_set_style_min_width(badge, 46, 0);
-    lv_obj_set_style_radius(badge, 4, 0);
-    lv_obj_set_style_border_width(badge, 1, 0);
-    lv_obj_set_style_pad_hor(badge, 6, 0);
+    lv_obj_set_style_radius(badge, 6, 0);
+    lv_obj_set_style_border_width(badge, 0, 0);
+    lv_obj_set_style_pad_hor(badge, 8, 0);
     lv_obj_set_style_pad_ver(badge, 0, 0);
     lv_obj_set_style_shadow_width(badge, 0, 0);
     lv_obj_clear_flag(badge, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);

@@ -1149,12 +1149,14 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_add_event_cb(s_img.card_hires, on_bento_card_clicked,
                         LV_EVENT_CLICKED, (void *)(uintptr_t)ZVP_IMG_SUB_HIRES);
 
+    lv_obj_t *ic_hr = zvp_ui_make_label(s_img.card_hires, ZVP_MICO_CAMERA, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic_hr, 14, top_title_y + 2);
     lv_obj_t *lt_hr = zvp_ui_make_label(s_img.card_hires,
                                         ZVP_FEAT_CRAW
                                             ? ZVP_TR("视频采样/码率", "Muestreo/Bitrate", "Lấy mẫu", "サンプリング", "แซมปลิง", "Sampling", "影片取樣/位元速率")
-                                            : ZVP_TR("视频采样与码率增强", "Muestreo y Bitrate Video", "Lấy mẫu video", "動画サンプリング・ビットレート", "แซมปลิงวิดีโอและบิตเรต", "Sampling Video & Bitrate", "影片取樣與位元速率增強"),
+                                            : ZVP_TR("视频采样与码率增强", "Muestreo Video", "Lấy mẫu video", "動画サンプリング・ビットレート", "แซมปลิงวิดีโอและบิตเรต", "Sampling Video & Bitrate", "影片取樣與位元速率增強"),
                                         ZVP_FEAT_CRAW ? &zvp_font_zh20 : &zvp_font_zh24, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(lt_hr, 14, top_title_y);
+    lv_obj_set_pos(lt_hr, 40, top_title_y);
 
     const int32_t hr_badge_w = ZVP_FEAT_CRAW ? 90 : 124;
     s_img.btn_hires_badge = lv_button_create(s_img.card_hires);
@@ -1287,10 +1289,12 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_img.card_vmeta, false);
         lv_obj_add_event_cb(s_img.card_vmeta, on_vmeta_badge_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t *ic_vm = zvp_ui_make_label(s_img.card_vmeta, ZVP_MICO_META, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_vm, pad_x, title_y + 1);
         lv_obj_t *lt_vm = zvp_ui_make_label(s_img.card_vmeta,
-                                            ZVP_TR("录像元数据", "Metadatos Video", "Siêu dữ liệu", "動画メタデータ", "เมทาดาทาวิดีโอ", "Metadata Video", "錄影後設資料"),
+                                            ZVP_TR("录像元数据", "Metadatos", "Siêu dữ liệu", "動画メタデータ", "เมทาดาทาวิดีโอ", "Metadata Video", "錄影後設資料"),
                                             &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_vm, pad_x, title_y);
+        lv_obj_set_pos(lt_vm, pad_x + 26, title_y);
         lv_obj_set_width(lt_vm, title_w);
         lv_label_set_long_mode(lt_vm, LV_LABEL_LONG_CLIP);
         s_img.badge_vmeta = zvp_ui_make_m1_badge(s_img.card_vmeta, &s_img.lbl_vmeta_badge);
@@ -1346,10 +1350,12 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_add_event_cb(s_img.card_raw, on_bento_card_clicked, LV_EVENT_CLICKED,
                             (void *)(uintptr_t)ZVP_IMG_SUB_RAW);
 
+        lv_obj_t *ic_raw = zvp_ui_make_label(s_img.card_raw, ZVP_MICO_RAW, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_raw, pad_x, title_y + 1);
         lv_obj_t *lt_raw = zvp_ui_make_label(s_img.card_raw,
-                                             ZVP_TR("RAW 位深", "Bits RAW Foto", "Độ sâu RAW", "RAWビット深度", "ความลึกบิต RAW", "Bit Depth RAW", "RAW 位深"),
+                                             ZVP_TR("RAW 位深", "Bits RAW", "Độ sâu RAW", "RAWビット深度", "ความลึกบิต RAW", "Bit Depth RAW", "RAW 位深"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_raw, pad_x, title_y);
+        lv_obj_set_pos(lt_raw, pad_x + 26, title_y);
         lv_obj_set_width(lt_raw, title_w);
         lv_label_set_long_mode(lt_raw, LV_LABEL_LONG_CLIP);
 
@@ -1383,10 +1389,12 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_img.card_awb, false);
         lv_obj_add_event_cb(s_img.card_awb, on_awb_card_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t *ic_awb = zvp_ui_make_label(s_img.card_awb, ZVP_MICO_AWB, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_awb, pad_x, title_y + 1);
         lv_obj_t *lt_awb = zvp_ui_make_label(s_img.card_awb,
                                              ZVP_TR("白平衡优化", "Mejora AWB", "Tối ưu AWB", "AWB最適化", "ปรับสมดุลขาว", "Optimasi AWB", "白平衡最佳化"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_awb, pad_x, title_y);
+        lv_obj_set_pos(lt_awb, pad_x + 26, title_y);
         lv_obj_set_width(lt_awb, title_w);
         lv_label_set_long_mode(lt_awb, LV_LABEL_LONG_CLIP);
         s_img.badge_awb = zvp_ui_make_m1_badge(s_img.card_awb, &s_img.lbl_awb_badge);
@@ -1412,10 +1420,12 @@ static void imaging_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_img.card_reclock, false);
         lv_obj_add_event_cb(s_img.card_reclock, on_reclock_card_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t *ic_rl = zvp_ui_make_label(s_img.card_reclock, ZVP_MICO_LOCK, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_rl, pad_x, title_y + 1);
         lv_obj_t *lt_rl = zvp_ui_make_label(s_img.card_reclock,
                                             ZVP_TR("录像锁定", "Bloqueo Rec", "Khóa quay", "録画ロック", "ล็อกถ่าย", "Kunci Rekam", "錄影鎖定"),
                                             &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_rl, pad_x, title_y);
+        lv_obj_set_pos(lt_rl, pad_x + 26, title_y);
         lv_obj_set_width(lt_rl, title_w);
         lv_label_set_long_mode(lt_rl, LV_LABEL_LONG_CLIP);
         s_img.badge_reclock = zvp_ui_make_m1_badge(s_img.card_reclock, &s_img.lbl_reclock_badge);

@@ -684,10 +684,12 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_disp.card_cal, false);
         lv_obj_add_event_cb(s_disp.card_cal, on_card_cal_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t *ic_cal = zvp_ui_make_label(s_disp.card_cal, ZVP_MICO_CAL, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_cal, 12, 13);
         lv_obj_t *lt_cal = zvp_ui_make_label(s_disp.card_cal,
                                              ZVP_TR("屏幕校色", "Calib. LCD", "Cân màu", "液晶キャリブ", "ปรับสีจอ", "Kalibrasi", "螢幕校色"),
                                              top_title_font, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_cal, 12, 12);
+        lv_obj_set_pos(lt_cal, 38, 12);
         lv_obj_set_width(lt_cal, badge_x - 16);
         lv_label_set_long_mode(lt_cal, LV_LABEL_LONG_CLIP);
 
@@ -724,10 +726,12 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_disp.card_aspect, false);
         lv_obj_add_event_cb(s_disp.card_aspect, on_card_aspect_clicked, LV_EVENT_CLICKED, NULL);
 
+        lv_obj_t *ic_asp = zvp_ui_make_label(s_disp.card_aspect, ZVP_MICO_ASPECT, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_asp, 12, 13);
         lv_obj_t *lt_asp = zvp_ui_make_label(s_disp.card_aspect,
                                              ZVP_TR("纵横比遮罩", "Aspecto", "Tỷ lệ", "アスペクト枠", "กรอบสัดส่วน", "Rasio", "縱橫比遮罩"),
                                              top_title_font, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_asp, 12, 12);
+        lv_obj_set_pos(lt_asp, 38, 12);
         lv_obj_set_width(lt_asp, badge_x - 16);
         lv_label_set_long_mode(lt_asp, LV_LABEL_LONG_CLIP);
 
@@ -812,10 +816,12 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_size(s_disp.card_monitor, bot_w, bot_h);
         zvp_ui_style_m1_card(s_disp.card_monitor, false);
         lv_obj_add_event_cb(s_disp.card_monitor, on_card_monitor_clicked, LV_EVENT_CLICKED, NULL);
+        lv_obj_t *ic_mon = zvp_ui_make_label(s_disp.card_monitor, ZVP_MICO_MON_LUT, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_mon, 14, 17);
         lv_obj_t *lt_mon = zvp_ui_make_label(s_disp.card_monitor,
                                              ZVP_TR("监看还原", "Monitor LUT", "LUT Xem", "モニタLUT", "LUT จอ", "LUT Monitor", "監看還原"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_mon, 14, 16);
+        lv_obj_set_pos(lt_mon, 40, 16);
         s_disp.badge_monitor = zvp_ui_make_m1_badge(s_disp.card_monitor, &s_disp.lbl_monitor_badge);
         lv_obj_set_pos(s_disp.badge_monitor, 14, 56);
         lv_obj_t *mon_sub = zvp_ui_make_label(s_disp.card_monitor,
@@ -835,10 +841,12 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_size(s_disp.card_palette, bot_w, bot_h);
         zvp_ui_style_m1_card(s_disp.card_palette, false);
         lv_obj_add_event_cb(s_disp.card_palette, on_card_palette_clicked, LV_EVENT_CLICKED, NULL);
+        lv_obj_t *ic_pal = zvp_ui_make_label(s_disp.card_palette, ZVP_MICO_CAL, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_pal, 14, 17);
         lv_obj_t *lt_pal = zvp_ui_make_label(s_disp.card_palette,
                                              ZVP_TR("调色盘浮窗", "Panel Color", "Bảng màu", "カラーパッド", "พาเลตต์สี", "Palet Warna", "調色盤浮窗"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_pal, 14, 16);
+        lv_obj_set_pos(lt_pal, 40, 16);
         s_disp.badge_palette = zvp_ui_make_m1_badge(s_disp.card_palette, &s_disp.lbl_palette_badge);
         lv_obj_set_pos(s_disp.badge_palette, 14, 56);
         lv_obj_t *pal_sub = zvp_ui_make_label(s_disp.card_palette,
@@ -858,10 +866,12 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_size(s_disp.card_pbfocus, bot_w, bot_h);
         zvp_ui_style_m1_card(s_disp.card_pbfocus, false);
         lv_obj_add_event_cb(s_disp.card_pbfocus, on_card_pbfocus_clicked, LV_EVENT_CLICKED, NULL);
+        lv_obj_t *ic_pbf = zvp_ui_make_label(s_disp.card_pbfocus, ZVP_MICO_FOCUS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_pbf, 14, 17);
         lv_obj_t *lt_pbf = zvp_ui_make_label(s_disp.card_pbfocus,
                                              ZVP_TR("回放对焦框", "Cuadro Foco", "Khung AF", "再生AF枠", "กรอบ AF", "Kotak AF PB", "重播對焦框"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_pbf, 14, 16);
+        lv_obj_set_pos(lt_pbf, 40, 16);
         s_disp.badge_pbfocus = zvp_ui_make_m1_badge(s_disp.card_pbfocus, &s_disp.lbl_pbfocus_badge);
         lv_obj_set_pos(s_disp.badge_pbfocus, 14, 56);
         lv_obj_t *pbf_sub = zvp_ui_make_label(s_disp.card_pbfocus,

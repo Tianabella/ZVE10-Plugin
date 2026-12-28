@@ -166,10 +166,12 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     zvp_ui_style_m1_card(s_sys.card_flip, false);
     lv_obj_add_event_cb(s_sys.card_flip, on_flip_clicked, LV_EVENT_CLICKED, NULL);
 
+    lv_obj_t *ic_fl = zvp_ui_make_label(s_sys.card_flip, ZVP_MICO_CTRL, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic_fl, 16, 11);
     lv_obj_t *lt_fl = zvp_ui_make_label(s_sys.card_flip,
                                         ZVP_TR("屏幕翻转自适应", "Auto Giro 180°", "Tự xoay 180°", "180°反転自動追従", "กลับจอ 180° อัตโนมัติ", "Putar Layar 180°", "螢幕翻轉自適應"),
                                         &zvp_font_zh20, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(lt_fl, 16, 10);
+    lv_obj_set_pos(lt_fl, 42, 10);
     s_sys.badge_flip = zvp_ui_make_m1_badge(s_sys.card_flip, &s_sys.lbl_flip_badge);
     lv_obj_set_pos(s_sys.badge_flip, 16, 42);
 
@@ -206,10 +208,12 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     zvp_ui_style_m1_card(s_sys.card_temp, false);
     lv_obj_add_event_cb(s_sys.card_temp, on_temp_clicked, LV_EVENT_CLICKED, NULL);
 
+    lv_obj_t *ic_tp = zvp_ui_make_label(s_sys.card_temp, ZVP_MICO_SYS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic_tp, 16, 10);
     lv_obj_t *lt_tp = zvp_ui_make_label(s_sys.card_temp,
-                                        ZVP_TR("温度浮窗 (常显机身/电源温度)", "Mostrar Temp (Cuerpo / Bat)", "Nhiệt độ (Thân / Pin)", "温度表示 (本体/バッテリー)", "แสดงอุณหภูมิ (ตัว/แบต)", "Info Suhu (Bodi / Baterai)", "溫度浮窗 (常顯機身/電源溫度)"),
+                                        ZVP_TR("温度浮窗 (常显机身/电源温度)", "Temperatura (Cuerpo / Bat)", "Nhiệt độ (Thân / Pin)", "温度表示 (本体/バッテリー)", "แสดงอุณหภูมิ (ตัว/แบต)", "Info Suhu (Bodi / Baterai)", "溫度浮窗 (常顯機身/電源溫度)"),
                                         &zvp_font_zh20, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(lt_tp, 16, 9);
+    lv_obj_set_pos(lt_tp, 42, 9);
     s_sys.badge_temp = zvp_ui_make_m1_badge(s_sys.card_temp, &s_sys.lbl_temp_badge);
     lv_obj_set_pos(s_sys.badge_temp, 520, 10);
 
@@ -236,10 +240,12 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     zvp_ui_style_m1_card(s_sys.btn_recovery, false);
     lv_obj_add_event_cb(s_sys.btn_recovery, on_recovery_clicked, LV_EVENT_CLICKED, NULL);
 
+    lv_obj_t *ic_rec = zvp_ui_make_label(s_sys.btn_recovery, ZVP_MICO_SYS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic_rec, 18, 16);
     s_sys.lbl_rec_title = zvp_ui_make_label(s_sys.btn_recovery,
-                                            ZVP_TR("安全复位 (恢复全部默认设置)", "Reset Seguro (Valores Fabrica)", "Đặt lại mặc định", "安全リセット (全設定を初期化)", "รีเซ็ตปลอดภัย (คืนค่าเดิมทั้งหมด)", "Reset Aman (Pulihkan Bawaan)", "安全復位 (恢復全部預設設定)"),
+                                            ZVP_TR("安全复位 (恢复全部默认设置)", "Reset Seguro", "Đặt lại mặc định", "安全リセット (全設定を初期化)", "รีเซ็ตปลอดภัย (คืนค่าเดิมทั้งหมด)", "Reset Aman (Pulihkan Bawaan)", "安全復位 (恢復全部預設設定)"),
                                             &zvp_font_zh24, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(s_sys.lbl_rec_title, 18, 14);
+    lv_obj_set_pos(s_sys.lbl_rec_title, 44, 14);
 
     s_sys.lbl_rec_status = zvp_ui_make_label(s_sys.btn_recovery,
                                              ZVP_TR("待命 (需连续确认两次以防误触)", "Listo (Toca 2 veces para confirmar)", "Chờ (Chạm 2 lần)", "待機中 (誤操作防止のため2回タップ)", "พร้อม (แตะ 2 ครั้งเพื่อยืนยัน)", "Siap (Ketuk 2x untuk konfirmasi)", "待命 (需連續確認兩次以防誤觸)"),
@@ -264,12 +270,24 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
 
     lv_obj_t *lbl_oss = zvp_ui_make_label(info_card,
                                           ZVP_TR("ZVE10-Plugin · 免费开源软件 · 严禁商业倒卖",
-                                                 "ZVE10-Plugin · Libre y Gratuito · No Reventa",
+                                                 "ZVE10-Plugin · Uso Personal",
                                                  "ZVE10-Plugin · Mã nguồn mở miễn phí · Cấm bán lại",
                                                  "ZVE10-Plugin · 無料OSS · 商用転売禁止",
                                                  "ZVE10-Plugin · โอเพนซอร์สฟรี · ห้ามจำหน่ายต่อ", "ZVE10-Plugin · Sumber Terbuka Gratis · Dilarang Dijual", "ZVE10-Plugin · 免費開源軟體 · 嚴禁商業倒賣"),
-                                          &zvp_font_zh18, ZVP_COLOR_WHITE);
+                                          &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
     lv_obj_set_pos(lbl_oss, 16, 48);
+
+    /* Firma discreta: punto tally OnSet (#FF6611) + OnSet Rental */
+    lv_obj_t *onset_dot = lv_obj_create(info_card);
+    lv_obj_set_pos(onset_dot, 470, 54);
+    lv_obj_set_size(onset_dot, 7, 7);
+    lv_obj_set_style_bg_color(onset_dot, ZVP_COLOR_FOCUS_AMBER, 0);
+    lv_obj_set_style_bg_opa(onset_dot, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_width(onset_dot, 0, 0);
+    lv_obj_set_style_radius(onset_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_clear_flag(onset_dot, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t *lbl_onset = zvp_ui_make_label(info_card, "OnSet Rental", &zvp_font_zh18, ZVP_COLOR_TEXT_SUB);
+    lv_obj_set_pos(lbl_onset, 484, 48);
 }
 
 static void system_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)

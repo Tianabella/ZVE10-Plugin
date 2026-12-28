@@ -401,10 +401,14 @@ static void build_top_card(lv_obj_t *parent, int col, int total_cols,
     int32_t x = 16 + col * (card_w + ZVP_TOOL_CARD_GAP);
     lv_obj_t *card = zvp_ui_make_panel(parent, x, ZVP_TOOL_TOP_Y, card_w, ZVP_TOOL_CARD_H, LV_OPA_COVER);
     lv_obj_set_style_bg_color(card, ZVP_COLOR_M1_CARD, 0);
+    lv_obj_set_style_border_width(card, 0, 0);
+    lv_obj_set_style_radius(card, 10, 0);
 
+    lv_obj_t *ic = zvp_ui_make_label(card, ZVP_MICO_DEXP, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic, 12, 10);
     lv_obj_t *lt = zvp_ui_make_label(card, title, &zvp_font_zh24, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(lt, 12, 8);
-    lv_obj_set_width(lt, card_w - 74);
+    lv_obj_set_pos(lt, 38, 8);
+    lv_obj_set_width(lt, card_w - 100);
     lv_label_set_long_mode(lt, LV_LABEL_LONG_CLIP);
 
     lv_obj_t *badge = zvp_ui_make_m1_badge(card, out_badge_lbl);

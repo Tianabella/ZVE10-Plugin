@@ -380,10 +380,13 @@ static void add_ctrl_row(zvp_ctrl_row_kind_t kind, const char *title,
     zvp_ui_style_m1_row(r);
     lv_obj_add_event_cb(r, on_ctrl_row_clicked, LV_EVENT_CLICKED, (void *)(uintptr_t)idx);
 
-    lv_obj_t *lt = zvp_ui_make_label(r, title, &zvp_font_zh20, ZVP_COLOR_WHITE);
-    lv_obj_set_pos(lt, 16, txt_y);
+    lv_obj_t *ic = zvp_ui_make_label(r, ZVP_MICO_CTRL, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+    lv_obj_set_pos(ic, 14, txt_y + 1);
 
-    lv_obj_t *lv = zvp_ui_make_label(r, "", &zvp_font_zh20, ZVP_COLOR_FOCUS_AMBER);
+    lv_obj_t *lt = zvp_ui_make_label(r, title, &zvp_font_zh20, ZVP_COLOR_WHITE);
+    lv_obj_set_pos(lt, 40, txt_y);
+
+    lv_obj_t *lv = zvp_ui_make_label(r, "", &zvp_font_zh20, ZVP_COLOR_TEXT_SUB_B1);
     lv_obj_set_pos(lv, 240, txt_y);
     lv_obj_set_width(lv, 350);
     lv_obj_set_style_text_align(lv, LV_TEXT_ALIGN_RIGHT, 0);
@@ -521,10 +524,12 @@ static void control_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_size(s_ctrl.card_mtouch, bot_w, bot_h);
         zvp_ui_style_m1_card(s_ctrl.card_mtouch, false);
         lv_obj_add_event_cb(s_ctrl.card_mtouch, on_mtouch_card_clicked, LV_EVENT_CLICKED, NULL);
+        lv_obj_t *ic_mt = zvp_ui_make_label(s_ctrl.card_mtouch, ZVP_MICO_CTRL, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_mt, 12, bot_title_y + 1);
         lv_obj_t *lt_mt = zvp_ui_make_label(s_ctrl.card_mtouch,
                                             ZVP_TR("原厂菜单触控", "Tactil Menu/Fn", "Chạm Menu gốc", "純正メニュータッチ", "แตะเมนูกล้อง", "Sentuh Menu/Fn", "原廠選單觸控"),
                                             &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_mt, 12, bot_title_y);
+        lv_obj_set_pos(lt_mt, 38, bot_title_y);
         lv_obj_set_width(lt_mt, bot_w - 20);
         lv_label_set_long_mode(lt_mt, LV_LABEL_LONG_CLIP);
         s_ctrl.badge_mtouch = zvp_ui_make_m1_badge(s_ctrl.card_mtouch, &s_ctrl.lbl_mtouch_badge);
