@@ -756,6 +756,9 @@ typedef struct {
 static struct {
     bool     loaded;
     bool     dirty;
+    bool     sd_dirty;
+    bool     dir_ok;
+    uint64_t last_sd_ms;
     uint32_t counts[ZVP_USAGE_COUNT];
 } s_usage;
 
@@ -798,26 +801,42 @@ void zvp_ui_usage_hit(zvp_usage_feat_t feat)
     usage_load_once();
     s_usage.counts[(uint32_t)feat]++;
     s_usage.dirty = true;
+    s_usage.sd_dirty = true;
 }
 
 void zvp_ui_usage_flush(void)
 {
-    if (!s_usage.dirty) return;
-    s_usage.dirty = false;
+    if (!s_usage.dirty && !s_usage.sd_dirty) return;
 
-    (void)mkdir("/setting/zvp", 0755);
-    zvp_usage_disk_t disk;
-    memset(&disk, 0, sizeof(disk));
-    disk.magic = ZVP_USAGE_MAGIC;
-    disk.version = 1u;
-    memcpy(disk.counts, s_usage.counts, sizeof(disk.counts));
-    FILE *f = fopen(ZVP_USAGE_BIN_PATH, "wb");
-    if (f) {
-        (void)fwrite(&disk, 1, sizeof(disk), f);
-        fclose(f);
+    if (s_usage.dirty) {
+        s_usage.dirty = false;
+        if (!s_usage.dir_ok) {
+            (void)mkdir("/setting/zvp", 0755);
+            s_usage.dir_ok = true;
+        }
+        zvp_usage_disk_t disk;
+        memset(&disk, 0, sizeof(disk));
+        disk.magic = ZVP_USAGE_MAGIC;
+        disk.version = 1u;
+        memcpy(disk.counts, s_usage.counts, sizeof(disk.counts));
+        FILE *f = fopen(ZVP_USAGE_BIN_PATH, "wb");
+        if (f) {
+            (void)fwrite(&disk, 1, sizeof(disk), f);
+            fclose(f);
+        }
     }
 
 #if !defined(ZVP_HOST_TEST)
+    if (!s_usage.sd_dirty) return;
+    uint64_t now = zvp_monotonic_ms();
+    /* Throttle 20s para cero micro-pausas en SD al abrir/cerrar cajon LUT rapido */
+    if (s_usage.last_sd_ms != 0u && now >= s_usage.last_sd_ms &&
+        (now - s_usage.last_sd_ms) < 20000u) {
+        return;
+    }
+    s_usage.sd_dirty = false;
+    s_usage.last_sd_ms = now;
+
     /* Ordenar descendente por usos para lectura directa en Mac/Excel */
     uint8_t ord[ZVP_USAGE_COUNT];
     for (uint8_t i = 0u; i < (uint8_t)ZVP_USAGE_COUNT; ++i) ord[i] = i;

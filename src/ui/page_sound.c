@@ -127,6 +127,7 @@ typedef struct zvp_tools_ui_ctx {
 
 #if ZVP_TOOLS_FAV_MODE
     bool      fav_edit_mode;
+    bool      fav_dirty;
     uint8_t   fav_slots[ZVP_FAV_SLOT_COUNT];
     lv_obj_t *lbl_fav_hint;
     lv_obj_t *btn_fav_edit;
@@ -686,7 +687,7 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
     if (!ui || !rt || idx < 0 || idx >= ZVP_FAV_SLOT_COUNT) return;
     if (s_tools.fav_edit_mode) {
         s_tools.fav_slots[idx] = (uint8_t)((s_tools.fav_slots[idx] + 1u) % ZVP_FAV_ACTION_COUNT);
-        fav_save_slots();
+        s_tools.fav_dirty = true;
         zvp_ui_refresh(ui);
         return;
     }
@@ -777,6 +778,10 @@ static void on_fav_edit_clicked(lv_event_t *e)
     zvp_runtime_t *rt = zvp_runtime_get();
     if (!rt) return;
     s_tools.fav_edit_mode = !s_tools.fav_edit_mode;
+    if (!s_tools.fav_edit_mode && s_tools.fav_dirty) {
+        s_tools.fav_dirty = false;
+        fav_save_slots();
+    }
     zvp_ui_set_focus_obj(&rt->ui, s_tools.btn_fav_edit);
     zvp_ui_refresh(&rt->ui);
 }
@@ -1592,6 +1597,10 @@ static void tools_on_leave(zvp_ui_t *ui, zvp_runtime_t *rt)
     (void)rt;
 #if ZVP_TOOLS_FAV_MODE
     s_tools.fav_edit_mode = false;
+    if (s_tools.fav_dirty) {
+        s_tools.fav_dirty = false;
+        fav_save_slots();
+    }
 #endif
 #if ZVP_FEAT_FOCUS_BRACKET
     zvp_ui_fb_reset_state();
