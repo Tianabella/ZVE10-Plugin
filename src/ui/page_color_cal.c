@@ -189,6 +189,9 @@ static void display_enter_mode(zvp_ui_t *ui, zvp_disp_mode_t mode)
     if (mode == ZVP_DISP_MODE_MON_PICKER) {
         s_disp.mon_picker_sel = (rt && rt->color_cal.monitor_lut < ZVP_CAL_MON_COUNT)
                                     ? (int)rt->color_cal.monitor_lut : 0;
+        zvp_ui_set_workbench_active(ui, false);
+        zvp_ui_shell_set_submode(ui, true);
+        zvp_ui_set_hidden_if_changed(s_disp.bento_box, true);
         sync_cal_layers_visibility(rt);
         zvp_ui_refresh(ui);
         if (s_disp.mon_picker_btns[s_disp.mon_picker_sel]) {

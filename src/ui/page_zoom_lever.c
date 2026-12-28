@@ -470,11 +470,13 @@ static void control_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_set_size(s_ctrl.card_edge, bot_w, bot_h);
         zvp_ui_style_m1_card(s_ctrl.card_edge, false);
         lv_obj_add_event_cb(s_ctrl.card_edge, on_edge_card_clicked, LV_EVENT_CLICKED, NULL);
+        lv_obj_t *ic_ed = zvp_ui_make_label(s_ctrl.card_edge, ZVP_MICO_MON_LUT, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
+        lv_obj_set_pos(ic_ed, 12, bot_title_y + 1);
         lv_obj_t *lt_ed = zvp_ui_make_label(s_ctrl.card_edge,
                                             ZVP_TR("左滑滤镜抽屉", "Deslizar Izq LUT", "Vuốt trái LUT", "左スワイプでフィルタ", "ปัดซ้ายเปิดฟิลเตอร์", "Geser Kiri LUT", "左滑濾鏡抽屜"),
                                             &zvp_font_zh20, ZVP_COLOR_WHITE);
-        lv_obj_set_pos(lt_ed, 12, bot_title_y);
-        lv_obj_set_width(lt_ed, bot_w - 20);
+        lv_obj_set_pos(lt_ed, 38, bot_title_y);
+        lv_obj_set_width(lt_ed, bot_w - 46);
         lv_label_set_long_mode(lt_ed, LV_LABEL_LONG_CLIP);
         s_ctrl.badge_edge = zvp_ui_make_m1_badge(s_ctrl.card_edge, &s_ctrl.lbl_edge_badge);
         lv_obj_set_pos(s_ctrl.badge_edge, 12, bot_badge_y);
