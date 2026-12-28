@@ -1229,9 +1229,31 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
     zvp_ui_overlay_lut_drawer_sync(ui, zvp_runtime_get(), false);
 }
 
+static void seed_default_fav_luts_once(zvp_lut_ctx_t *lut)
+{
+    static bool s_seeded = false;
+    if (!lut || s_seeded || zvp_lut_favorite_count(lut) > 0u) return;
+    s_seeded = true;
+    static const char *const k_best_favs[] = {
+        "cineon-2383", "cineon-3513", "arri-eterna", "arri-visionteal",
+        "red-filmbias", "fuji-cc", "fuji-nc", "fuji-reala",
+        "zve10m2-fl", "hasselblad-x2d", "leica-classic", "fuji-acros"
+    };
+    for (size_t i = 0; i < sizeof(k_best_favs) / sizeof(k_best_favs[0]); ++i) {
+        for (uint32_t s = 1u; s < lut->num_slots; ++s) {
+            if (strcmp(lut->look_ids[s], k_best_favs[i]) == 0) {
+                bool fav_out = false;
+                (void)zvp_lut_toggle_favorite(lut, s, &fav_out);
+                break;
+            }
+        }
+    }
+}
+
 void zvp_ui_overlay_lut_drawer_on_open(zvp_ui_t *ui, zvp_runtime_t *rt)
 {
     if (!ui || !rt) return;
+    seed_default_fav_luts_once(&rt->lut);
     if (s_drw.pp_toast) {
         s_drw.pp_toast_until_ms = 0u;
         zvp_ui_set_hidden_if_changed(s_drw.pp_toast, true);

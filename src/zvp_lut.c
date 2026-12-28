@@ -775,18 +775,8 @@ static void load_cfg_from_disk(zvp_lut_ctx_t *ctx)
         lut_refresh_favorite_flags(ctx);
         return;
     }
-    static const char *const k_best_favs[] = {
-        "cineon-2383", "cineon-3513", "arri-eterna", "arri-visionteal",
-        "red-filmbias", "fuji-cc", "fuji-nc", "fuji-reala",
-        "zve10m2-fl", "hasselblad-x2d", "leica-classic", "fuji-acros"
-    };
     if (!read_cfg_from_disk(ctx, cfg)) {
         free(cfg);
-        memset(ctx->favorite_ids, 0, sizeof(ctx->favorite_ids));
-        ctx->favorite_count = 0u;
-        for (size_t k = 0; k < sizeof(k_best_favs) / sizeof(k_best_favs[0]); ++k) {
-            snprintf(ctx->favorite_ids[ctx->favorite_count++], ZVP_LUT_ID_BYTES, "%s", k_best_favs[k]);
-        }
         lut_refresh_favorite_flags(ctx);
         return;
     }
@@ -801,11 +791,6 @@ static void load_cfg_from_disk(zvp_lut_ctx_t *ctx)
             memcpy(ctx->favorite_ids[ctx->favorite_count], cfg->favorite_ids[f], ZVP_LUT_ID_BYTES);
             ctx->favorite_ids[ctx->favorite_count][ZVP_LUT_ID_BYTES - 1u] = '\0';
             ctx->favorite_count++;
-        }
-    }
-    if (ctx->favorite_count == 0u) {
-        for (size_t k = 0; k < sizeof(k_best_favs) / sizeof(k_best_favs[0]); ++k) {
-            snprintf(ctx->favorite_ids[ctx->favorite_count++], ZVP_LUT_ID_BYTES, "%s", k_best_favs[k]);
         }
     }
 
