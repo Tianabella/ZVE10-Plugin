@@ -381,19 +381,9 @@ bool zvp_video_meta_tick(zvp_video_meta_ctx_t *ctx, uint64_t now_ms,
     zvp_bridge_read_shoot_state(&st);
     bool rec = st.valid && st.recording;
 
-    /* 开机看门狗解除后首次空档扫描 M4ROOT/CLIP 建立基线，之后平时 0 I/O */
-    if (ctx->enabled && !ctx->baseline.initialized && !rec &&
-        ctx->state == ZVM_IDLE) {
-        zvp_runtime_t *rt = zvp_runtime_get();
-        if (rt && rt->guard_cleared) {
-            uint32_t total = 0u;
-            int brc = zvp_hal_scan_m4root_clips(&ctx->baseline, NULL, 0u,
-                                                NULL, 0u, &total);
-            zvp_logf("[vmeta] baseline ready rc=%d clips=%u max=%s",
-                     brc, (unsigned)total,
-                     ctx->baseline.max_stem[0] ? ctx->baseline.max_stem : "-");
-        }
-    }
+    /* Optimizacion arranque rapido: no escanear M4ROOT/CLIP al encender la camara.
+     * Al grabar, zvp_fopen_hook captura el nombre del MP4 con 0 I/O y solo si falla
+     * se usa zvp_hal_scan_m4root_clips al detener la grabacion. */
 
     /* 上升沿：开始录像，尝试捕获片段名并采集字段快照 */
     if (rec && !ctx->prev_recording) {
