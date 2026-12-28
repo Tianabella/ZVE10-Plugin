@@ -212,7 +212,7 @@ static void system_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_t *ic_tp = zvp_ui_make_label(s_sys.card_temp, ZVP_MICO_SYS, &zvp_font_menu_icons, ZVP_COLOR_TEXT_SUB_B1);
     lv_obj_set_pos(ic_tp, 16, 10);
     lv_obj_t *lt_tp = zvp_ui_make_label(s_sys.card_temp,
-                                        ZVP_TR("温度浮窗 (常显机身/电源温度)", "Temperatura (Cuerpo / Bat)", "Nhiệt độ (Thân / Pin)", "温度表示 (本体/バッテリー)", "แสดงอุณหภูมิ (ตัว/แบต)", "Info Suhu (Bodi / Baterai)", "溫度浮窗 (常顯機身/電源溫度)"),
+                                        ZVP_TR("温度浮窗 (常显机身/电源温度)", "Temperatura (CAM / BAT)", "Nhiệt độ (Thân / Pin)", "温度表示 (本体/バッテリー)", "แสดงอุณหภูมิ (ตัว/แบต)", "Info Suhu (Bodi / Baterai)", "溫度浮窗 (常顯機身/電源溫度)"),
                                         &zvp_font_zh20, ZVP_COLOR_WHITE);
     lv_obj_set_pos(lt_tp, 42, 9);
     s_sys.badge_temp = zvp_ui_make_m1_badge(s_sys.card_temp, &s_sys.lbl_temp_badge);

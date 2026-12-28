@@ -108,7 +108,7 @@ void zvp_ui_overlay_status_build(zvp_ui_t *ui, lv_obj_t *scr)
 
     ov_item_build(&s_ov.it[OV_AWBL], s_ov.win, ZVP_COLOR_FOCUS_AMBER);
     ov_item_build(&s_ov.it[OV_BOX], s_ov.win, ZVP_COLOR_WHITE);
-    ov_item_build(&s_ov.it[OV_BATT], s_ov.win, ZVP_COLOR_EDIT_GREEN);
+    ov_item_build(&s_ov.it[OV_BATT], s_ov.win, ZVP_COLOR_TEXT_SUB_B1);
 
 #if ZVP_FEAT_LUT
     s_ov.lut_win = lv_obj_create(scr);
@@ -192,12 +192,12 @@ static void ov_set_vis(ov_item_t *it, bool vis)
 static int32_t ov_gap(int left, int right)
 {
     if (left == OV_AWBL) {
-        return 8;
+        return 10;
     }
     if (left == OV_BOX && right == OV_BATT) {
-        return 6;
+        return 10;
     }
-    return 5;
+    return 6;
 }
 
 /* 从右向左对齐到原厂电池位右缘；只做增量摆放，位置不变不触碰对象 */
@@ -246,7 +246,7 @@ static void ov_relayout(void)
     }
 }
 
-static void ov_fmt_temp(char *dst, size_t cap, int c10)
+static void ov_fmt_temp(char *dst, size_t cap, const char *tag, int c10)
 {
     if (c10 < 0) {
         if (cap > 0u) {
@@ -254,12 +254,8 @@ static void ov_fmt_temp(char *dst, size_t cap, int c10)
         }
         return;
     }
-    int whole = c10 / 10;
-    int frac = c10 % 10;
-    if (frac < 0) {
-        frac = -frac;
-    }
-    snprintf(dst, cap, "%d.%d°", whole, frac);
+    int deg = (c10 + 5) / 10;
+    snprintf(dst, cap, "%s %d°", tag ? tag : "", deg);
 }
 
 void zvp_ui_overlay_status_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
@@ -288,8 +284,8 @@ void zvp_ui_overlay_status_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
 
     ov_set_vis(&s_ov.it[OV_BOX], box_vis);
     if (box_vis) {
-        char buf[16];
-        ov_fmt_temp(buf, sizeof(buf), rt->temp_box_c10);
+        char buf[20];
+        ov_fmt_temp(buf, sizeof(buf), "CAM", rt->temp_box_c10);
         ov_set_text(&s_ov.it[OV_BOX], buf);
         ov_set_color(&s_ov.it[OV_BOX],
                      (rt->temp_box_c10 >= 600) ? ZVP_COLOR_DANGER_RED
@@ -298,13 +294,13 @@ void zvp_ui_overlay_status_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
     }
     ov_set_vis(&s_ov.it[OV_BATT], batt_vis);
     if (batt_vis) {
-        char buf[16];
-        ov_fmt_temp(buf, sizeof(buf), rt->temp_batt_c10);
+        char buf[20];
+        ov_fmt_temp(buf, sizeof(buf), "BAT", rt->temp_batt_c10);
         ov_set_text(&s_ov.it[OV_BATT], buf);
         ov_set_color(&s_ov.it[OV_BATT],
                      (rt->temp_batt_c10 >= 550) ? ZVP_COLOR_DANGER_RED
                      : (rt->temp_batt_c10 >= 450) ? ZVP_COLOR_FOCUS_AMBER
-                                                  : ZVP_COLOR_EDIT_GREEN);
+                                                  : ZVP_COLOR_TEXT_SUB_B1);
     }
 
     ov_relayout();
