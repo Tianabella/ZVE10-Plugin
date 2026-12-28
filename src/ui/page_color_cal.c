@@ -685,7 +685,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_add_event_cb(s_disp.card_cal, on_card_cal_clicked, LV_EVENT_CLICKED, NULL);
 
         lv_obj_t *lt_cal = zvp_ui_make_label(s_disp.card_cal,
-                                             ZVP_TR("屏幕校色", "Color Cal", "Cân màu", "液晶キャリブ", "ปรับสีจอ", "Kalibrasi", "螢幕校色"),
+                                             ZVP_TR("屏幕校色", "Calib. LCD", "Cân màu", "液晶キャリブ", "ปรับสีจอ", "Kalibrasi", "螢幕校色"),
                                              top_title_font, ZVP_COLOR_WHITE);
         lv_obj_set_pos(lt_cal, 12, 12);
         lv_obj_set_width(lt_cal, badge_x - 16);
@@ -706,7 +706,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_label_set_long_mode(s_disp.lbl_cal_desc, LV_LABEL_LONG_WRAP);
 
         lv_obj_t *cal_go = zvp_ui_make_label(s_disp.card_cal,
-                                             ZVP_TR("进入工作台 >", "Workbench >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
+                                             ZVP_TR("进入工作台 >", "Ajustar >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(cal_go, 12, top_h - 34);
         s_disp.top_cards[s_disp.top_cnt++] = s_disp.card_cal;
@@ -725,7 +725,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_add_event_cb(s_disp.card_aspect, on_card_aspect_clicked, LV_EVENT_CLICKED, NULL);
 
         lv_obj_t *lt_asp = zvp_ui_make_label(s_disp.card_aspect,
-                                             ZVP_TR("纵横比遮罩", "Aspect", "Tỷ lệ", "アスペクト枠", "กรอบสัดส่วน", "Rasio", "縱橫比遮罩"),
+                                             ZVP_TR("纵横比遮罩", "Aspecto", "Tỷ lệ", "アスペクト枠", "กรอบสัดส่วน", "Rasio", "縱橫比遮罩"),
                                              top_title_font, ZVP_COLOR_WHITE);
         lv_obj_set_pos(lt_asp, 12, 12);
         lv_obj_set_width(lt_asp, badge_x - 16);
@@ -746,7 +746,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_label_set_long_mode(s_disp.lbl_aspect_desc, LV_LABEL_LONG_WRAP);
 
         lv_obj_t *asp_go = zvp_ui_make_label(s_disp.card_aspect,
-                                             ZVP_TR("进入工作台 >", "Workbench >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
+                                             ZVP_TR("进入工作台 >", "Ajustar >", "Vào bảng >", "調整画面へ >", "เปิดแผงปรับ >", "Panel >", "進入工作臺 >"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(asp_go, 12, top_h - 34);
         s_disp.top_cards[s_disp.top_cnt++] = s_disp.card_aspect;
@@ -765,7 +765,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_add_event_cb(s_disp.card_pose, on_card_pose_clicked, LV_EVENT_CLICKED, NULL);
 
         lv_obj_t *lt_pose = zvp_ui_make_label(s_disp.card_pose,
-                                              ZVP_TR("姿势引导", "Pose Guide", "Dáng mẫu", "ポーズガイド", "ไกด์ท่าโพส", "Panduan Pose", "姿勢引導"),
+                                              ZVP_TR("姿势引导", "Guia Poses", "Dáng mẫu", "ポーズガイド", "ไกด์ท่าโพส", "Panduan Pose", "姿勢引導"),
                                               top_title_font, ZVP_COLOR_WHITE);
         lv_obj_set_pos(lt_pose, 12, 12);
         lv_obj_set_width(lt_pose, badge_x - 16);
@@ -786,7 +786,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_label_set_long_mode(s_disp.lbl_pose_desc, LV_LABEL_LONG_WRAP);
 
         lv_obj_t *pose_go = zvp_ui_make_label(s_disp.card_pose,
-                                              ZVP_TR("设置与图库 >", "Settings & Grid >", "Cài đặt & Kho >", "設定・一覧 >", "ตั้งค่าและคลัง >", "Atur & Galeri >", "設定與相簿 >"),
+                                              ZVP_TR("设置与图库 >", "Ajustes y Guia >", "Cài đặt & Kho >", "設定・一覧 >", "ตั้งค่าและคลัง >", "Atur & Galeri >", "設定與相簿 >"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(pose_go, 12, top_h - 34);
         s_disp.top_cards[s_disp.top_cnt++] = s_disp.card_pose;
@@ -819,7 +819,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         s_disp.badge_monitor = zvp_ui_make_m1_badge(s_disp.card_monitor, &s_disp.lbl_monitor_badge);
         lv_obj_set_pos(s_disp.badge_monitor, 14, 56);
         lv_obj_t *mon_sub = zvp_ui_make_label(s_disp.card_monitor,
-                                              ZVP_TR("点击选择模式", "Tap to choose mode", "Chạm để chọn", "タップでモード選択", "แตะเพื่อเลือกโหมด", "Ketuk pilih mode", "點選選擇模式"),
+                                              ZVP_TR("点击选择模式", "Toca para elegir modo", "Chạm để chọn", "タップでモード選択", "แตะเพื่อเลือกโหมด", "Ketuk pilih mode", "點選選擇模式"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(mon_sub, 14, bot_h - 40);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_monitor;
@@ -836,13 +836,13 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_disp.card_palette, false);
         lv_obj_add_event_cb(s_disp.card_palette, on_card_palette_clicked, LV_EVENT_CLICKED, NULL);
         lv_obj_t *lt_pal = zvp_ui_make_label(s_disp.card_palette,
-                                             ZVP_TR("调色盘浮窗", "Color Pad", "Bảng màu", "カラーパッド", "พาเลตต์สี", "Palet Warna", "調色盤浮窗"),
+                                             ZVP_TR("调色盘浮窗", "Panel Color", "Bảng màu", "カラーパッド", "พาเลตต์สี", "Palet Warna", "調色盤浮窗"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
         lv_obj_set_pos(lt_pal, 14, 16);
         s_disp.badge_palette = zvp_ui_make_m1_badge(s_disp.card_palette, &s_disp.lbl_palette_badge);
         lv_obj_set_pos(s_disp.badge_palette, 14, 56);
         lv_obj_t *pal_sub = zvp_ui_make_label(s_disp.card_palette,
-                                              ZVP_TR("支持 Fn 长按呼出", "Hold Fn in shooting", "Giữ Fn để mở", "撮影中にFn長押し", "กด Fn ค้างขณะถ่าย", "Tahan Fn saat motret", "支援 Fn 長按撥出"),
+                                              ZVP_TR("支持 Fn 长按呼出", "Mantener Fn al grabar", "Giữ Fn để mở", "撮影中にFn長押し", "กด Fn ค้างขณะถ่าย", "Tahan Fn saat motret", "支援 Fn 長按撥出"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(pal_sub, 14, bot_h - 40);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_palette;
@@ -859,13 +859,13 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         zvp_ui_style_m1_card(s_disp.card_pbfocus, false);
         lv_obj_add_event_cb(s_disp.card_pbfocus, on_card_pbfocus_clicked, LV_EVENT_CLICKED, NULL);
         lv_obj_t *lt_pbf = zvp_ui_make_label(s_disp.card_pbfocus,
-                                             ZVP_TR("回放对焦框", "PB Focus Box", "Khung AF", "再生AF枠", "กรอบ AF", "Kotak AF PB", "重播對焦框"),
+                                             ZVP_TR("回放对焦框", "Cuadro Foco", "Khung AF", "再生AF枠", "กรอบ AF", "Kotak AF PB", "重播對焦框"),
                                              &zvp_font_zh20, ZVP_COLOR_WHITE);
         lv_obj_set_pos(lt_pbf, 14, 16);
         s_disp.badge_pbfocus = zvp_ui_make_m1_badge(s_disp.card_pbfocus, &s_disp.lbl_pbfocus_badge);
         lv_obj_set_pos(s_disp.badge_pbfocus, 14, 56);
         lv_obj_t *pbf_sub = zvp_ui_make_label(s_disp.card_pbfocus,
-                                              ZVP_TR("回放标记合焦点", "Mark focus point", "Hiện điểm nét", "再生時に合焦点を表示", "แสดงจุดโฟกัสตอนดูภาพ", "Tandai titik fokus", "重播標記合焦點"),
+                                              ZVP_TR("回放标记合焦点", "Ver punto de enfoque", "Hiện điểm nét", "再生時に合焦点を表示", "แสดงจุดโฟกัสตอนดูภาพ", "Tandai titik fokus", "重播標記合焦點"),
                                               &zvp_font_zh18, ZVP_COLOR_TEXT_DIS);
         lv_obj_set_pos(pbf_sub, 14, bot_h - 40);
         s_disp.bot_cards[s_disp.bot_cnt++] = s_disp.card_pbfocus;
@@ -887,7 +887,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
     lv_obj_add_flag(s_disp.mon_picker, LV_OBJ_FLAG_HIDDEN);
 
     lv_obj_t *mon_title = zvp_ui_make_label(s_disp.mon_picker,
-                                            ZVP_TR("监看还原模式", "Monitor LUT Mode", "Chế độ LUT xem", "モニタLUTモード", "โหมด LUT จอ", "Mode LUT Monitor", "監看還原模式"),
+                                            ZVP_TR("监看还原模式", "Modo Monitor LUT", "Chế độ LUT xem", "モニタLUTモード", "โหมด LUT จอ", "Mode LUT Monitor", "監看還原模式"),
                                             &zvp_font_zh24, ZVP_COLOR_WHITE);
     lv_obj_set_pos(mon_title, 20, 14);
 
@@ -897,7 +897,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
     zvp_ui_style_m1_mini_btn(s_disp.btn_mon_picker_back, ZVP_UI_TONE_NEUTRAL);
     lv_obj_add_event_cb(s_disp.btn_mon_picker_back, on_mon_picker_back_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lbl_mon_back = zvp_ui_make_label(s_disp.btn_mon_picker_back,
-                                               ZVP_TR("返回", "Back", "Lùi", "戻る", "กลับ", "Kembali", "返回"),
+                                               ZVP_TR("返回", "Atras", "Lùi", "戻る", "กลับ", "Kembali", "返回"),
                                                &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(lbl_mon_back);
 
@@ -919,7 +919,7 @@ static void display_build(zvp_ui_t *ui, lv_obj_t *page)
         lv_obj_add_event_cb(b, on_mon_picker_item_clicked, LV_EVENT_CLICKED,
                             (void *)(uintptr_t)i);
         const char *txt = (i == ZVP_MON_PICKER_FC_IDX)
-                              ? ZVP_TR("伪色", "False Color", "Màu giả", "偽色", "สีหลอก", "False Color", "偽色")
+                              ? ZVP_TR("伪色", "Falso Color", "Màu giả", "偽色", "สีหลอก", "False Color", "偽色")
                               : zvp_cal_monitor_label((uint8_t)i, true);
         lv_obj_t *lbl = zvp_ui_make_label(b, txt,
                                           &zvp_font_zh18, ZVP_COLOR_WHITE);
@@ -982,12 +982,12 @@ static void display_build_layers(zvp_ui_t *ui, lv_obj_t *scr)
     (void)zvp_ui_make_divider(s_disp.wb_topbar, 346, 8, 1, 40, ZVP_UI_OPA_B1_DIVIDER);
 
     s_disp.btn_wb_preset = make_b1_top_slot(s_disp.wb_topbar, 347, 148,
-                                            ZVP_TR("预设:自定义 ▼", "Custom ▼", "Mẫu ▼", "カスタム ▼", "กำหนดเอง ▼", "Kustom ▼", "預設:自訂 ▼"),
+                                            ZVP_TR("预设:自定义 ▼", "Pers. ▼", "Mẫu ▼", "カスタム ▼", "กำหนดเอง ▼", "Kustom ▼", "預設:自訂 ▼"),
                                             on_wb_preset_toggle_clicked, &s_disp.lbl_wb_preset);
     (void)zvp_ui_make_divider(s_disp.wb_topbar, 495, 8, 1, 40, ZVP_UI_OPA_B1_DIVIDER);
 
     s_disp.btn_wb_cmp = make_b1_top_slot(s_disp.wb_topbar, 496, 144,
-                                         ZVP_TR("按住对比原色", "Hold Orig", "Giữ xem gốc", "長押し比較", "กดค้างเทียบ", "Tahan Asli", "按住對比原色"),
+                                         ZVP_TR("按住对比原色", "Mant. Orig", "Giữ xem gốc", "長押し比較", "กดค้างเทียบ", "Tahan Asli", "按住對比原色"),
                                          NULL, &s_disp.lbl_wb_cmp);
     if (s_disp.lbl_wb_cmp) {
         lv_obj_align(s_disp.lbl_wb_cmp, LV_ALIGN_CENTER, -4, 0);
@@ -1021,7 +1021,7 @@ static void display_build_layers(zvp_ui_t *ui, lv_obj_t *scr)
     lv_obj_set_style_pad_all(s_disp.drawer_bright, 0, 0);
     lv_obj_clear_flag(s_disp.drawer_bright, LV_OBJ_FLAG_SCROLLABLE);
     static const char *const k_br_labels[ZVP_CAL_BRIGHT_COUNT] = {
-        "-2", "-1", ZVP_TR("标准0", "Std 0", "Chuan 0", "標準 0", "ปกติ 0", "Std 0", "標準0"), "+1", "+2", ZVP_TR("晴天", "Sunny", "Nang", "屋外晴天", "แดดจ้า", "Cerah", "晴天")
+        "-2", "-1", ZVP_TR("标准0", "Est 0", "Chuan 0", "標準 0", "ปกติ 0", "Std 0", "標準0"), "+1", "+2", ZVP_TR("晴天", "Sol", "Nang", "屋外晴天", "แดดจ้า", "Cerah", "晴天")
     };
     build_drawer_row(s_disp.drawer_bright, ZVP_CAL_BRIGHT_COUNT, k_br_labels,
                      on_wb_bright_item_clicked,
@@ -1113,7 +1113,7 @@ static void display_build_layers(zvp_ui_t *ui, lv_obj_t *scr)
 
     static const char *const k_cal_short[ZVP_CAL_PARAM_COUNT] = {
         ZVP_TR("色温", "Temp", "Nhiệt", "色温度", "อุณหภูมิ", "Suhu", "色溫"),
-        ZVP_TR("色调", "Tint", "Sắc", "色合い", "ทิ้นต์", "Tint", "色調"),
+        ZVP_TR("色调", "Tinte", "Sắc", "色合い", "ทิ้นต์", "Tint", "色調"),
         ZVP_TR("饱和", "Sat", "BH", "彩度", "สี", "Sat", "飽和"),
         ZVP_TR("对比", "Con", "TP", "コントラスト", "คอน", "Kon", "對比"),
         ZVP_TR("伽马", "Gam", "Gam", "ガンマ", "แกมมา", "Gam", "伽馬"),
@@ -1179,7 +1179,7 @@ static void display_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
         if (rt->color_cal.params.vals[i] != 0) nz_cnt++;
     }
     const zvp_cal_preset_info_t *pi = zvp_cal_get_preset(rt->color_cal.preset_idx);
-    const char *p_name = pi ? pi->short_name : ZVP_TR("自定义", "Custom", "Tùy", "カスタム", "กำหนดเอง", "Kustom", "自訂");
+    const char *p_name = pi ? pi->short_name : ZVP_TR("自定义", "Pers.", "Tùy", "カスタム", "กำหนดเอง", "Kustom", "自訂");
     const char *b_name = zvp_cal_bright_label(rt->color_cal.active_bright, true);
 #endif
 
@@ -1189,7 +1189,7 @@ static void display_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
         char cal_desc[96];
         snprintf(cal_desc, sizeof(cal_desc),
                  ZVP_TR("档位: %s · %s\n微调 %d/8 项",
-                        "Br:%s · %s\n%d/8 tuned",
+                        "Br:%s · %s\n%d/8 ajust.",
                         "Sáng:%s · %s\n%d/8 mục",
                         "明るさ:%s · %s\n調整 %d/8 項目",
                         "สว่าง:%s · %s\nปรับ %d/8 ค่า", "Kr:%s · %s\n%d/8 diatur", "檔位: %s · %s\n微調 %d/8 項"),
@@ -1236,7 +1236,7 @@ static void display_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
         zvp_ui_set_m1_card_active(s_disp.card_monitor, mon_on);
         if (rt->color_cal.false_color) {
             zvp_ui_set_m1_badge(s_disp.badge_monitor, s_disp.lbl_monitor_badge,
-                                ZVP_TR("伪色", "False Color", "Màu giả", "偽色", "สีหลอก", "False Color", "偽色"),
+                                ZVP_TR("伪色", "Falso Color", "Màu giả", "偽色", "สีหลอก", "False Color", "偽色"),
                                 ZVP_UI_TONE_AMBER);
         } else {
             zvp_ui_set_m1_badge(s_disp.badge_monitor, s_disp.lbl_monitor_badge,
@@ -1283,8 +1283,8 @@ static void display_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
 
         bool cmp_on = rt->color_cal.compare_original;
         zvp_ui_set_label_if_changed(s_disp.lbl_wb_cmp,
-                                    cmp_on ? ZVP_TR("原色对比中", "Comparing", "Đang so", "純正比較中", "กำลังเทียบ", "Bandingkan", "原色對比中")
-                                           : ZVP_TR("按住对比原色", "Hold Orig", "Giữ xem gốc", "長押し比較", "กดค้างเทียบ", "Tahan Asli", "按住對比原色"));
+                                    cmp_on ? ZVP_TR("原色对比中", "Comparando", "Đang so", "純正比較中", "กำลังเทียบ", "Bandingkan", "原色對比中")
+                                           : ZVP_TR("按住对比原色", "Mant. Orig", "Giữ xem gốc", "長押し比較", "กดค้างเทียบ", "Tahan Asli", "按住對比原色"));
         zvp_ui_set_bg_opa_if_changed(s_disp.btn_wb_cmp, cmp_on ? ZVP_UI_OPA_B1_ACT_TINT : 0);
         zvp_ui_set_text_color_if_changed(s_disp.lbl_wb_cmp,
                                          cmp_on ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_WHITE);
@@ -1316,13 +1316,13 @@ static void display_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
 
         static const char *const k_cal_long[ZVP_CAL_PARAM_COUNT] = {
             ZVP_TR("色温", "Temp", "Nhiệt", "色温度", "อุณหภูมิ", "Suhu", "色溫"),
-            ZVP_TR("色调", "Tint", "Sắc", "色合い", "ทิ้นต์", "Tint", "色調"),
+            ZVP_TR("色调", "Tinte", "Sắc", "色合い", "ทิ้นต์", "Tint", "色調"),
             ZVP_TR("饱和", "Sat", "BH", "彩度", "สี", "Sat", "飽和"),
             ZVP_TR("对比", "Con", "TP", "コントラスト", "คอน", "Kon", "對比"),
             ZVP_TR("伽马", "Gam", "Gam", "ガンマ", "แกมมา", "Gam", "伽馬"),
-            ZVP_TR("红增益", "Red", "Đỏ", "赤ゲイン", "แดง", "Merah", "紅增益"),
-            ZVP_TR("绿增益", "Green", "Lục", "緑ゲイン", "เขียว", "Hijau", "綠增益"),
-            ZVP_TR("蓝增益", "Blue", "Lam", "青ゲイン", "น้ำเงิน", "Biru", "藍增益"),
+            ZVP_TR("红增益", "Rojo", "Đỏ", "赤ゲイン", "แดง", "Merah", "紅增益"),
+            ZVP_TR("绿增益", "Verde", "Lục", "緑ゲイン", "เขียว", "Hijau", "綠增益"),
+            ZVP_TR("蓝增益", "Azul", "Lam", "青ゲイン", "น้ำเงิน", "Biru", "藍增益"),
         };
         uint32_t sel_p = ((uint32_t)s_disp.sel_param < ZVP_CAL_PARAM_COUNT)
                              ? (uint32_t)s_disp.sel_param

@@ -62,7 +62,7 @@ static void update_palette_pad_visual(const zvp_runtime_t *rt)
         s_pal.pal_vis_sel != sel ||
         s_pal.pal_vis_picker_open != picker_open) {
         if (s_pal.btn_pal_mode && s_pal.lbl_pal_mode) {
-            const char *mtxt = is_wb ? ZVP_TR("白平衡", "WB", "WB", "WB", "WB", "WB", "白平衡") : ZVP_TR("调色盘", "Style", "Tông", "パレット", "โทนสี", "Gaya", "調色盤");
+            const char *mtxt = is_wb ? ZVP_TR("白平衡", "WB", "WB", "WB", "WB", "WB", "白平衡") : ZVP_TR("调色盘", "Estilo", "Tông", "パレット", "โทนสี", "Gaya", "調色盤");
             zvp_ui_set_label_if_changed(s_pal.lbl_pal_mode, mtxt);
             lv_obj_set_style_bg_opa(s_pal.btn_pal_mode, is_wb ? ZVP_UI_OPA_B1_ACT_TINT : 0, 0);
             lv_obj_set_style_text_color(s_pal.lbl_pal_mode,
@@ -70,7 +70,7 @@ static void update_palette_pad_visual(const zvp_runtime_t *rt)
         }
 
         if (s_pal.btn_pal_filter && s_pal.lbl_pal_filter) {
-            const char *fname = ZVP_TR("原厂", "Stock", "Gốc", "純正", "เดิม", "Bawaan", "原廠");
+            const char *fname = ZVP_TR("原厂", "Fabrica", "Gốc", "純正", "เดิม", "Bawaan", "原廠");
             if (sel > 0u) {
                 fname = rt->lut.look_short_names[sel][0]
                             ? rt->lut.look_short_names[sel]
@@ -171,9 +171,9 @@ static void sync_pal_picker_list(const zvp_runtime_t *rt)
         lv_obj_t *pl = lv_obj_get_child(pb, 0);
         char pbuf[40];
         if (slot == 0u) {
-            snprintf(pbuf, sizeof(pbuf), "%s", ZVP_TR("原厂", "Stock", "Gốc", "純正", "เดิม", "Bawaan", "原廠"));
+            snprintf(pbuf, sizeof(pbuf), "%s", ZVP_TR("原厂", "Fabrica", "Gốc", "純正", "เดิม", "Bawaan", "原廠"));
         } else if (slot == 0xFFu) {
-            snprintf(pbuf, sizeof(pbuf), "%s", ZVP_TR("暂无收藏", "No Favs", "Trống", "登録なし", "ว่าง", "Kosong", "暫無收藏"));
+            snprintf(pbuf, sizeof(pbuf), "%s", ZVP_TR("暂无收藏", "Sin Favs", "Trống", "登録なし", "ว่าง", "Kosong", "暫無收藏"));
         } else {
             const char *sn = rt->lut.look_short_names[slot][0]
                                  ? rt->lut.look_short_names[slot]
@@ -414,7 +414,7 @@ void zvp_ui_overlay_palette_build(zvp_ui_t *ui, lv_obj_t *scr)
     zvp_ui_style_frameless_item(s_pal.btn_pal_mode);
     lv_obj_set_ext_click_area(s_pal.btn_pal_mode, 2);
     lv_obj_add_event_cb(s_pal.btn_pal_mode, on_pal_mode_clicked, LV_EVENT_CLICKED, NULL);
-    s_pal.lbl_pal_mode = zvp_ui_make_label(s_pal.btn_pal_mode, ZVP_TR("调色盘", "Style", "Tông", "パレット", "โทนสี", "Gaya", "調色盤"),
+    s_pal.lbl_pal_mode = zvp_ui_make_label(s_pal.btn_pal_mode, ZVP_TR("调色盘", "Estilo", "Tông", "パレット", "โทนสี", "Gaya", "調色盤"),
                                            &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(s_pal.lbl_pal_mode);
     (void)zvp_ui_make_divider(s_pal.pal_win, 88, 8, 1, 32, ZVP_UI_OPA_B1_DIVIDER);
@@ -425,7 +425,7 @@ void zvp_ui_overlay_palette_build(zvp_ui_t *ui, lv_obj_t *scr)
     zvp_ui_style_frameless_item(s_pal.btn_pal_filter);
     lv_obj_set_ext_click_area(s_pal.btn_pal_filter, 2);
     lv_obj_add_event_cb(s_pal.btn_pal_filter, on_pal_filter_clicked, LV_EVENT_CLICKED, NULL);
-    s_pal.lbl_pal_filter = zvp_ui_make_label(s_pal.btn_pal_filter, ZVP_TR("原厂", "Stock", "Gốc", "純正", "เดิม", "Bawaan", "原廠"),
+    s_pal.lbl_pal_filter = zvp_ui_make_label(s_pal.btn_pal_filter, ZVP_TR("原厂", "Fabrica", "Gốc", "純正", "เดิม", "Bawaan", "原廠"),
                                              &zvp_font_zh18, ZVP_COLOR_TEXT_SUB_B1);
     lv_obj_set_width(s_pal.lbl_pal_filter, 90);
     lv_label_set_long_mode(s_pal.lbl_pal_filter, LV_LABEL_LONG_CLIP);

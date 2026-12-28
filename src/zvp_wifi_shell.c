@@ -335,7 +335,7 @@ void zvp_wifi_shell_format_status(const zvp_wifi_shell_ctx_t *ctx, char *out, si
     }
     if (ctx->state == ZVP_WS_STATE_STARTING) {
         snprintf(out, cap, ZVP_TR("正在启动 Wi-Fi... :%u",
-                                  "Starting Wi-Fi... :%u",
+                                  "Iniciando Wi-Fi... :%u",
                                   "Đang bật Wi-Fi... :%u",
                                   "Wi-Fi 起動中... :%u",
                                   "กำลังเปิด Wi-Fi... :%u",
@@ -345,7 +345,7 @@ void zvp_wifi_shell_format_status(const zvp_wifi_shell_ctx_t *ctx, char *out, si
     }
     if (ctx->state == ZVP_WS_STATE_ERROR) {
         snprintf(out, cap, ZVP_TR("监听失败 err=%d (:%u)",
-                                  "Listen err=%d on :%u",
+                                  "Err escucha=%d en :%u",
                                   "Lỗi nghe err=%d (:%u)",
                                   "待機エラー err=%d (:%u)",
                                   "ผิดพลาด err=%d (:%u)",
@@ -369,7 +369,7 @@ void zvp_wifi_shell_format_status(const zvp_wifi_shell_ctx_t *ctx, char *out, si
                  (unsigned)ctx->cmds_served);
     } else if (ctx->wifi_err != 0) {
         snprintf(out, cap, ZVP_TR("Wi-Fi err=%d · 监听 :%u",
-                                  "Wi-Fi err=%d · Listening :%u",
+                                  "Err Wi-Fi=%d · Escucha :%u",
                                   "Wi-Fi err=%d · Đang nghe :%u",
                                   "Wi-Fi err=%d · 待機 :%u",
                                   "Wi-Fi err=%d · รอรับ :%u",
@@ -377,7 +377,7 @@ void zvp_wifi_shell_format_status(const zvp_wifi_shell_ctx_t *ctx, char *out, si
                  ctx->wifi_err, (unsigned)ctx->port);
     } else {
         snprintf(out, cap, ZVP_TR("监听 :%u · 请开启相机 Wi-Fi",
-                                  "Listening :%u · Open camera Wi-Fi",
+                                  "Escuchando :%u · Abre Wi-Fi camara",
                                   "Đang nghe :%u · Bật Wi-Fi máy",
                                   "待機 :%u · カメラWi-Fiを開いてください",
                                   "รอรับ :%u · เปิด Wi-Fi กล้อง",

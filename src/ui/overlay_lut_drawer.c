@@ -259,8 +259,8 @@ static void format_param_ruler_text(const zvp_lut_ctx_t *lut, uint32_t sel, zvp_
 {
     if (p == ZVP_LUT_PARAM_SOFT) {
         uint8_t sv = lut->soft[sel];
-        if (sv == 1u) snprintf(out, cap, "%s", ZVP_TR("柔边", "Soft", "Mềm", "ソフト", "นุ่ม", "Lembut", "柔邊"));
-        else if (sv == 2u) snprintf(out, cap, "%s", ZVP_TR("黑柔", "Mist", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"));
+        if (sv == 1u) snprintf(out, cap, "%s", ZVP_TR("柔边", "Suave", "Mềm", "ソフト", "นุ่ม", "Lembut", "柔邊"));
+        else if (sv == 2u) snprintf(out, cap, "%s", ZVP_TR("黑柔", "Niebla", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"));
         else snprintf(out, cap, "%s", ZVP_TR("原生", "Orig", "Gốc", "標準", "เดิม", "Asli", "原生"));
         return;
     }
@@ -317,15 +317,15 @@ static void update_ruler_visual(const zvp_runtime_t *rt)
     }
 
     static const char *const k_param_names[ZVP_DRW_FINE_COUNT] = {
-        ZVP_TR("强度", "Str", "Mức", "強さ", "แรง", "Kuat", "強度"),
+        ZVP_TR("强度", "Int", "Mức", "強さ", "แรง", "Kuat", "強度"),
         ZVP_TR("对比", "Con", "TP", "コントラスト", "คอน", "Kon", "對比"),
-        ZVP_TR("高光", "Hi", "Sáng", "ハイライト", "สว่าง", "Hi", "高光"),
-        ZVP_TR("阴影", "Shd", "Tối", "シャドウ", "เงา", "Byg", "陰影"),
-        ZVP_TR("褪色", "Fade", "Phai", "フェード", "เฟด", "Pudar", "褪色"),
+        ZVP_TR("高光", "Alt", "Sáng", "ハイライト", "สว่าง", "Hi", "高光"),
+        ZVP_TR("阴影", "Smb", "Tối", "シャドウ", "เงา", "Byg", "陰影"),
+        ZVP_TR("褪色", "Lav", "Phai", "フェード", "เฟด", "Pudar", "褪色"),
         ZVP_TR("饱和", "Sat", "BH", "彩度", "สี", "Sat", "飽和"),
-        ZVP_TR("锐度", "Shp", "Nét", "シャープ", "คม", "Tajam", "銳度"),
+        ZVP_TR("锐度", "Nit", "Nét", "シャープ", "คม", "Tajam", "銳度"),
         ZVP_TR("颗粒", "Grn", "Hạt", "粒子", "เกรน", "Grain", "顆粒"),
-        ZVP_TR("黑柔", "Mist", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"),
+        ZVP_TR("黑柔", "Niebla", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"),
     };
 
     uint32_t sel = rt->lut.active_sel;
@@ -922,7 +922,7 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
         ZVP_TR("松下", "Lumix", "Lumix", "Lumix", "Lumix", "Lumix", "松下"),
         ZVP_TR("哈徕", "Hs/Lc", "Hs/Lc", "Hs/Lc", "Hs/Lc", "Hs/Lc", "哈徠"),
         ZVP_TR("电影", "Cine", "Phim", "シネ", "หนัง", "Cine", "電影"),
-        ZVP_TR("其他", "Other", "Khác", "他", "อื่น", "Lain", "其他"),
+        ZVP_TR("其他", "Otros", "Khác", "他", "อื่น", "Lain", "其他"),
     };
     for (int i = 0; i < ZVP_DRW_BRAND_COUNT; i++) {
         lv_obj_t *b = make_top_brand_btn(s_drw.top_bar, k_brand_names[i], &zvp_font_zh20,
@@ -1060,7 +1060,7 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
     lv_obj_set_style_border_opa(s_drw.btn_single_rst, ZVP_OPA_DIVIDER, 0);
     lv_obj_set_style_border_side(s_drw.btn_single_rst, LV_BORDER_SIDE_RIGHT, 0);
     lv_obj_add_event_cb(s_drw.btn_single_rst, on_single_reset_clicked, LV_EVENT_CLICKED, NULL);
-    s_drw.lbl_ruler_name = zvp_ui_make_label(s_drw.btn_single_rst, ZVP_TR("强度", "Str", "Mức", "強さ", "แรง", "Kuat", "強度"), &zvp_font_zh20, ZVP_COLOR_TEXT_SUB_B1);
+    s_drw.lbl_ruler_name = zvp_ui_make_label(s_drw.btn_single_rst, ZVP_TR("强度", "Int", "Mức", "強さ", "แรง", "Kuat", "強度"), &zvp_font_zh20, ZVP_COLOR_TEXT_SUB_B1);
     lv_obj_set_pos(s_drw.lbl_ruler_name, 8, 7);
     s_drw.lbl_ruler_val = zvp_ui_make_label(s_drw.btn_single_rst, "100", &zvp_font_zh20, ZVP_COLOR_WHITE);
     lv_obj_set_pos(s_drw.lbl_ruler_val, 64, 7);
@@ -1103,8 +1103,8 @@ void zvp_ui_overlay_lut_drawer_build(zvp_ui_t *ui, lv_obj_t *scr)
     lv_obj_clear_flag(s_drw.soft_box, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     static const char *const k_soft_labels[3] = {
         ZVP_TR("原生", "Orig", "Gốc", "標準", "เดิม", "Asli", "原生"),
-        ZVP_TR("柔边", "Soft", "Mềm", "ソフト", "นุ่ม", "Lembut", "柔邊"),
-        ZVP_TR("黑柔", "Mist", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"),
+        ZVP_TR("柔边", "Suave", "Mềm", "ソフト", "นุ่ม", "Lembut", "柔邊"),
+        ZVP_TR("黑柔", "Niebla", "Sương", "ミスト", "มิสต์", "Kabut", "黑柔"),
     };
     for (int i = 0; i < 3; i++) {
         lv_obj_t *sb = lv_button_create(s_drw.soft_box);
@@ -1267,7 +1267,7 @@ void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
             ZVP_TR("松下 >", "Lumix >", "Lumix >", "Lumix >", "Lumix >", "Lumix >", "松下 >"),
             ZVP_TR("哈徕 >", "Hs/Lc >", "Hs/Lc >", "Hs/Lc >", "Hs/Lc >", "Hs/Lc >", "哈徠 >"),
             ZVP_TR("电影 >", "Cine >", "Phim >", "シネ >", "หนัง >", "Cine >", "電影 >"),
-            ZVP_TR("其他 >", "Other >", "Khác >", "他 >", "อื่น >", "Lain >", "其他 >"),
+            ZVP_TR("其他 >", "Otros >", "Khác >", "他 >", "อื่น >", "Lain >", "其他 >"),
         };
         uint8_t b_idx = (s_drw.cat >= 1u && s_drw.cat <= ZVP_DRW_BRAND_COUNT)
                             ? (uint8_t)(s_drw.cat - 1u)
@@ -1297,8 +1297,8 @@ void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
             char row_buf[80], badge_buf[16];
             bool is_cur = false;
             if (!s_drw.sd_has_card_files && r == 0u) {
-                snprintf(row_buf, sizeof(row_buf), "%s", ZVP_TR("无SD包", "No SD", "Thiếu thẻ", "SDなし", "ไม่มี SD", "No SD", "無SD包"));
-                snprintf(badge_buf, sizeof(badge_buf), "%s", ZVP_TR("重扫", "Scan", "Quét", "再スキャン", "สแกน", "Pindai", "重掃"));
+                snprintf(row_buf, sizeof(row_buf), "%s", ZVP_TR("无SD包", "Sin SD", "Thiếu thẻ", "SDなし", "ไม่มี SD", "No SD", "無SD包"));
+                snprintf(badge_buf, sizeof(badge_buf), "%s", ZVP_TR("重扫", "Buscar", "Quét", "再スキャン", "สแกน", "Pindai", "重掃"));
             } else {
                 uint32_t idx = s_drw.sd_has_card_files ? r : (r - 1u);
                 const zvp_lut_sd_item_t *it = &s_drw.sd_items[idx];
@@ -1334,7 +1334,7 @@ void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
             set_obj_hidden(row, false);
             uint32_t slot = s_drw.row_slots[r];
             if (slot == 0xFFu) {
-                zvp_ui_set_label_if_changed(s_drw.row_names[r], ZVP_TR("暂无收藏", "No Favs", "Trống", "登録なし", "ว่าง", "Kosong", "暫無收藏"));
+                zvp_ui_set_label_if_changed(s_drw.row_names[r], ZVP_TR("暂无收藏", "Sin Favs", "Trống", "登録なし", "ว่าง", "Kosong", "暫無收藏"));
                 zvp_ui_set_label_if_changed(s_drw.row_badges[r], "");
                 set_obj_hidden(s_drw.row_badges[r], true);
                 set_obj_hidden(s_drw.row_favs[r], true);
@@ -1405,7 +1405,7 @@ void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
     if (show_fav_float) {
         bool is_fav = zvp_lut_is_favorite(&rt->lut, cur_sel);
         zvp_ui_set_label_if_changed(s_drw.lbl_fav_txt,
-                                    is_fav ? ZVP_TR("已藏", "Saved", "Đã lưu", "登録済", "บันทึกแล้ว", "Tersmpn", "已藏")
+                                    is_fav ? ZVP_TR("已藏", "Guardado", "Đã lưu", "登録済", "บันทึกแล้ว", "Tersmpn", "已藏")
                                            : ZVP_TR("收藏", "Fav", "Lưu", "お気に入り", "โปรด", "Fav", "收藏"));
         lv_color_t fc = is_fav ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_TEXT_SUB_B1;
         zvp_ui_set_text_color_if_changed(s_drw.lbl_fav_ico, fc);

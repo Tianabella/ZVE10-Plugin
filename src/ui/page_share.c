@@ -130,7 +130,7 @@ static void kb_refresh_pwd_label(void)
         zvp_ui_set_label_if_changed(
             s_sh.kb_lbl_pwd,
             ZVP_TR("请输入 Wi-Fi 密码（留空可连接开放网络）",
-                   "Enter Wi-Fi password",
+                   "Clave de Wi-Fi",
                    "Nhập mật khẩu Wi-Fi",
                    "Wi-Fiパスワード入力",
                    "ใส่รหัสผ่าน Wi-Fi", "Masukkan sandi Wi-Fi", "請輸入 Wi-Fi 密碼（留空可連線開放網路）"));
@@ -332,7 +332,7 @@ static void share_ap_rebuild_list(const zvp_runtime_t *rt)
                 zvp_ui_set_label_if_changed(
                     s_sh.ap_lbl_hint,
                     ZVP_TR("正在扫描 2.4G/5G Wi-Fi（约 3~5 秒）...",
-                           "Scanning 2.4G/5G Wi-Fi...",
+                           "Buscando Wi-Fi 2.4G/5G...",
                            "Đang quét Wi-Fi 2.4G/5G...",
                            "2.4G/5G Wi-Fiスキャン中...",
                            "กำลังสแกน Wi-Fi 2.4G/5G...", "Memindai Wi-Fi 2.4G/5G...", "正在掃描 2.4G/5G Wi-Fi（約 3~5 秒）..."));
@@ -340,7 +340,7 @@ static void share_ap_rebuild_list(const zvp_runtime_t *rt)
                 char ebuf[96];
                 snprintf(ebuf, sizeof(ebuf),
                          ZVP_TR("扫描失败 (%d)，请重试或点「导入SD」",
-                                "Scan failed (%d). Retry or Load SD",
+                                "Error escaneo (%d). Reintenta o Cargar SD",
                                 "Quét lỗi (%d). Thử lại hoặc Nhập SD",
                                 "スキャン失敗 (%d)。再試行/SD読込",
                                 "สแกนไม่สำเร็จ (%d) ลองใหม่หรือนำเข้า SD", "Gagal pindai (%d). Coba/Muat SD", "掃描失敗 (%d)，請重試或點「匯入SD」"),
@@ -350,7 +350,7 @@ static void share_ap_rebuild_list(const zvp_runtime_t *rt)
                 zvp_ui_set_label_if_changed(
                     s_sh.ap_lbl_hint,
                     ZVP_TR("未扫到周围 Wi-Fi，请重试或点「导入SD」",
-                           "No Wi-Fi found. Retry or Load SD",
+                           "Sin Wi-Fi. Reintenta o Cargar SD",
                            "Không thấy Wi-Fi. Thử lại/Nhập SD",
                            "Wi-Fi未検出。再試行またはSD読込",
                            "ไม่พบ Wi-Fi ลองใหม่หรือนำเข้า SD", "Wi-Fi tidak ada. Coba/Muat SD", "未掃到周圍 Wi-Fi，請重試或點「匯入SD」"));
@@ -358,7 +358,7 @@ static void share_ap_rebuild_list(const zvp_runtime_t *rt)
                 zvp_ui_set_label_if_changed(
                     s_sh.ap_lbl_hint,
                     ZVP_TR("点击右上「扫描」搜寻路由器，或点「导入SD」读取 zvp_wifi.conf",
-                           "Tap Scan to find routers, or Import SD for zvp_wifi.conf",
+                           "Toca Buscar o Cargar SD para zvp_wifi.conf",
                            "Chạm Quét để tìm Wi-Fi hoặc Nhập SD",
                            "右上の「スキャン」または「SD読込」を選択",
                            "แตะสแกนเพื่อหาเราเตอร์ หรือนำเข้า SD", "Ketuk Pindai untuk cari router, atau Muat SD untuk zvp_wifi.conf", "點選右上「掃描」搜尋路由器，或點「匯入SD」讀取 zvp_wifi.conf"));
@@ -423,7 +423,7 @@ static void trigger_wifi_scan_async(zvp_runtime_t *rt)
         zvp_ui_set_label_if_changed(
             s_sh.ap_lbl_hint,
             ZVP_TR("正在扫描 2.4G/5G Wi-Fi（约 3~5 秒）...",
-                   "Scanning 2.4G/5G Wi-Fi...",
+                   "Buscando Wi-Fi 2.4G/5G...",
                    "Đang quét Wi-Fi 2.4G/5G...",
                    "2.4G/5G Wi-Fiスキャン中...",
                    "กำลังสแกน Wi-Fi 2.4G/5G...", "Memindai Wi-Fi 2.4G/5G...", "正在掃描 2.4G/5G Wi-Fi（約 3~5 秒）..."));
@@ -479,7 +479,7 @@ static void on_ap_sd_clicked(lv_event_t *e)
         zvp_ui_set_label_if_changed(
             s_sh.ap_lbl_hint,
             ZVP_TR("未在 SD 卡找到 zvp_wifi.conf (ssid=/psk=)",
-                   "No zvp_wifi.conf found on SD card",
+                   "No hay zvp_wifi.conf en la SD",
                    "Không thấy zvp_wifi.conf trên SD",
                    "SDに zvp_wifi.conf がありません",
                    "ไม่พบ zvp_wifi.conf บน SD", "zvp_wifi.conf tidak ada di SD", "未在 SD 卡找到 zvp_wifi.conf (ssid=/psk=)"));
@@ -509,12 +509,12 @@ static void share_open_ap_modal(zvp_ui_t *ui, zvp_runtime_t *rt)
     zvp_ui_style_m1_mini_btn(s_sh.ap_btn_back, ZVP_UI_TONE_NEUTRAL);
     lv_obj_add_event_cb(s_sh.ap_btn_back, on_ap_back_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lbk = zvp_ui_make_label(s_sh.ap_btn_back,
-                                      ZVP_TR("< 返回", "< Back", "< Lùi", "< 戻る", "< กลับ", "< Kembali", "< 返回"),
+                                      ZVP_TR("< 返回", "< Atras", "< Lùi", "< 戻る", "< กลับ", "< Kembali", "< 返回"),
                                       &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(lbk);
 
     lv_obj_t *lt = zvp_ui_make_label(m,
-                                     ZVP_TR("选择路由器 Wi-Fi", "Select Router Wi-Fi", "Chọn Wi-Fi Router", "ルーターWi-Fi選択", "เลือก Wi-Fi เราเตอร์", "Pilih Wi-Fi Router", "選擇路由器 Wi-Fi"),
+                                     ZVP_TR("选择路由器 Wi-Fi", "Elegir Router Wi-Fi", "Chọn Wi-Fi Router", "ルーターWi-Fi選択", "เลือก Wi-Fi เราเตอร์", "Pilih Wi-Fi Router", "選擇路由器 Wi-Fi"),
                                      &zvp_font_zh20, ZVP_COLOR_WHITE);
     lv_obj_set_pos(lt, 118, 12);
 
@@ -524,7 +524,7 @@ static void share_open_ap_modal(zvp_ui_t *ui, zvp_runtime_t *rt)
     zvp_ui_style_m1_mini_btn(s_sh.ap_btn_sd, ZVP_UI_TONE_NEUTRAL);
     lv_obj_add_event_cb(s_sh.ap_btn_sd, on_ap_sd_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lsd = zvp_ui_make_label(s_sh.ap_btn_sd,
-                                      ZVP_TR("导入SD", "Load SD", "Nhập SD", "SD読込", "นำเข้าSD", "Muat SD", "匯入SD"),
+                                      ZVP_TR("导入SD", "Cargar SD", "Nhập SD", "SD読込", "นำเข้าSD", "Muat SD", "匯入SD"),
                                       &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(lsd);
 
@@ -534,7 +534,7 @@ static void share_open_ap_modal(zvp_ui_t *ui, zvp_runtime_t *rt)
     zvp_ui_style_m1_mini_btn(s_sh.ap_btn_scan, ZVP_UI_TONE_AMBER);
     lv_obj_add_event_cb(s_sh.ap_btn_scan, on_ap_scan_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lsc = zvp_ui_make_label(s_sh.ap_btn_scan,
-                                      ZVP_TR("扫描", "Scan", "Quét", "スキャン", "สแกน", "Pindai", "掃描"),
+                                      ZVP_TR("扫描", "Buscar", "Quét", "スキャン", "สแกน", "Pindai", "掃描"),
                                       &zvp_font_zh18, ZVP_COLOR_FOCUS_AMBER);
     lv_obj_center(lsc);
 
@@ -614,7 +614,7 @@ static void share_open_qr_modal(zvp_ui_t *ui, const zvp_runtime_t *rt)
     lv_obj_t *lt = zvp_ui_make_label(
         m,
         ZVP_TR("手机扫码连接 Wi-Fi 或直接打开网页相册",
-               "Scan Wi-Fi QR or open Web Gallery URL",
+               "Escanea el QR Wi-Fi o abre la URL",
                "Quét mã Wi-Fi hoặc mở trang ảnh Web",
                "Wi-Fi接続またはWebギャラリーをスキャン",
                "สแกน QR เพื่อเชื่อมต่อ Wi-Fi หรือเปิดแกลเลอรี", "Pindai QR Wi-Fi atau buka URL Galeri Web", "手機掃碼連線 Wi-Fi 或直接開啟網頁相簿"),
@@ -636,7 +636,7 @@ static void share_open_qr_modal(zvp_ui_t *ui, const zvp_runtime_t *rt)
 
     lv_obj_t *lw = zvp_ui_make_label(
         m,
-        ZVP_TR("1. 连相机热点 (AP)", "1. Join Wi-Fi AP", "1. Kết nối AP", "1. Wi-Fi AP接続", "1. เชื่อมต่อ AP", "1. Hubung AP Wi-Fi", "1. 連相機熱點 (AP)"),
+        ZVP_TR("1. 连相机热点 (AP)", "1. Conectar Wi-Fi AP", "1. Kết nối AP", "1. Wi-Fi AP接続", "1. เชื่อมต่อ AP", "1. Hubung AP Wi-Fi", "1. 連相機熱點 (AP)"),
         &zvp_font_zh18, ZVP_COLOR_FOCUS_AMBER);
     lv_obj_set_pos(lw, 44, 256);
     lv_obj_set_width(lw, 252);
@@ -665,7 +665,7 @@ static void share_open_qr_modal(zvp_ui_t *ui, const zvp_runtime_t *rt)
     zvp_ui_style_m1_mini_btn(bc, ZVP_UI_TONE_AMBER);
     lv_obj_add_event_cb(bc, on_qr_close_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lc = zvp_ui_make_label(bc,
-                                     ZVP_TR("关闭", "Close", "Đóng", "閉じる", "ปิด", "Tutup", "關閉"),
+                                     ZVP_TR("关闭", "Cerrar", "Đóng", "閉じる", "ปิด", "Tutup", "關閉"),
                                      &zvp_font_zh20, ZVP_COLOR_WHITE);
     lv_obj_center(lc);
     s_sh.qr_close_btn = bc;
@@ -810,12 +810,12 @@ void zvp_ui_share_subpage_build(zvp_ui_t *ui, lv_obj_t *page,
     zvp_ui_style_m1_mini_btn(s_sh.btn_back, ZVP_UI_TONE_NEUTRAL);
     lv_obj_add_event_cb(s_sh.btn_back, on_back_clicked, LV_EVENT_CLICKED, NULL);
     lv_obj_t *lbk = zvp_ui_make_label(s_sh.btn_back,
-                                      ZVP_TR("< 返回", "< Back", "< Lùi", "< 戻る", "< กลับ", "< Kembali", "< 返回"),
+                                      ZVP_TR("< 返回", "< Atras", "< Lùi", "< 戻る", "< กลับ", "< Kembali", "< 返回"),
                                       &zvp_font_zh18, ZVP_COLOR_WHITE);
     lv_obj_center(lbk);
 
     lv_obj_t *lt = zvp_ui_make_label(win,
-                                     ZVP_TR("无线文件共享", "Wireless Share", "Chia sẻ Wi-Fi", "無線ファイル共有", "แชร์ไฟล์ Wi-Fi", "Berbagi Nirkabel", "無線檔案共享"),
+                                     ZVP_TR("无线文件共享", "Compartir Wi-Fi", "Chia sẻ Wi-Fi", "無線ファイル共有", "แชร์ไฟล์ Wi-Fi", "Berbagi Nirkabel", "無線檔案共享"),
                                      &zvp_font_zh20, ZVP_COLOR_WHITE);
     lv_obj_set_pos(lt, 118, 12);
     lv_obj_set_width(lt, 260);
@@ -830,7 +830,7 @@ void zvp_ui_share_subpage_build(zvp_ui_t *ui, lv_obj_t *page,
     zvp_ui_style_m1_mini_btn(s_sh.btn_toggle, ZVP_UI_TONE_AMBER);
     lv_obj_add_event_cb(s_sh.btn_toggle, on_toggle_clicked, LV_EVENT_CLICKED, NULL);
     s_sh.lbl_toggle = zvp_ui_make_label(s_sh.btn_toggle,
-                                        ZVP_TR("开启", "Start", "Bật", "開始", "เปิด", "Mulai", "開啟"),
+                                        ZVP_TR("开启", "Iniciar", "Bật", "開始", "เปิด", "Mulai", "開啟"),
                                         &zvp_font_zh18, ZVP_COLOR_FOCUS_AMBER);
     lv_obj_center(s_sh.lbl_toggle);
 
@@ -853,18 +853,18 @@ void zvp_ui_share_subpage_build(zvp_ui_t *ui, lv_obj_t *page,
 
     /* 行 1 (y=134, h=70): Wi-Fi 模式 / 选路由器 / 热点信道 */
     s_sh.btn_wifi_mode = make_tile(win, 16, 134, 196, 70,
-                                   ZVP_TR("Wi-Fi 模式", "Wi-Fi Mode", "Chế độ Wi-Fi", "Wi-Fiモード", "โหมด Wi-Fi", "Mode Wi-Fi", "Wi-Fi 模式"),
+                                   ZVP_TR("Wi-Fi 模式", "Modo Wi-Fi", "Chế độ Wi-Fi", "Wi-Fiモード", "โหมด Wi-Fi", "Mode Wi-Fi", "Wi-Fi 模式"),
                                    on_wifi_mode_clicked, &s_sh.lbl_wifi_mode_val);
     s_sh.btn_router    = make_tile(win, 222, 134, 196, 70,
                                    ZVP_TR("连接路由器 (STA)", "Router Wi-Fi", "Chọn Router", "ルーター接続", "เชื่อมต่อเราเตอร์", "Wi-Fi Router", "連線路由器 (STA)"),
                                    on_router_clicked, &s_sh.lbl_router_val);
     s_sh.btn_channel   = make_tile(win, 428, 134, 196, 70,
-                                   ZVP_TR("热点信道", "AP Channel", "Kênh AP", "APチャンネル", "ช่องสัญญาณ AP", "Kanal AP", "熱點通道"),
+                                   ZVP_TR("热点信道", "Canal AP", "Kênh AP", "APチャンネル", "ช่องสัญญาณ AP", "Kanal AP", "熱點通道"),
                                    on_channel_clicked, &s_sh.lbl_channel_val);
 
     /* 行 2 (y=212, h=70): 网页快传码 / LocalSend v2 / FTP 自动推 */
     s_sh.btn_qr        = make_tile(win, 16, 212, 196, 70,
-                                   ZVP_TR("网页快传码", "QR Connect", "Mã QR Web", "QR接続", "คิวอาร์โค้ด", "Koneksi QR", "網頁快傳碼"),
+                                   ZVP_TR("网页快传码", "Conectar QR", "Mã QR Web", "QR接続", "คิวอาร์โค้ด", "Koneksi QR", "網頁快傳碼"),
                                    on_qr_clicked, &s_sh.lbl_qr_val);
     s_sh.btn_localsend = make_tile(win, 222, 212, 196, 70,
                                    "LocalSend v2",
@@ -882,7 +882,7 @@ void zvp_ui_share_subpage_build(zvp_ui_t *ui, lv_obj_t *page,
 
     lv_obj_t *lf_t = zvp_ui_make_label(s_sh.btn_ftp_push,
                                        ZVP_TR("立即推送待传照片到 FTP 服务器",
-                                              "Push Pending Photos to FTP Now",
+                                              "Enviar Fotos Pendientes por FTP",
                                               "Đẩy ngay ảnh chờ lên FTP",
                                               "未送信写真を今すぐFTPへ送信",
                                               "ส่งภาพที่รออยู่ไป FTP ทันที", "Kirim Foto Tertunda ke FTP", "立即推送待傳照片到 FTP 伺服器"),
@@ -938,10 +938,10 @@ void zvp_ui_share_subpage_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
     const char *st_lbl = ZVP_TR("待机", "OFF", "Tắt", "待機", "ปิด", "OFF", "待機");
     zvp_ui_tone_t st_tone = ZVP_UI_TONE_NEUTRAL;
     if (sh->state == ZVP_SHARE_READY) {
-        st_lbl = ZVP_TR("运行中", "READY", "Sẵn sàng", "稼働中", "พร้อม", "SIAP", "執行中");
+        st_lbl = ZVP_TR("运行中", "LISTO", "Sẵn sàng", "稼働中", "พร้อม", "SIAP", "執行中");
         st_tone = ZVP_UI_TONE_GREEN;
     } else if (sh->state == ZVP_SHARE_STARTING || sh->state == ZVP_SHARE_STOPPING) {
-        st_lbl = ZVP_TR("处理中", "BUSY", "Đang xử lý", "処理中", "กำลังทำงาน", "SIBUK", "處理中");
+        st_lbl = ZVP_TR("处理中", "OCUP.", "Đang xử lý", "処理中", "กำลังทำงาน", "SIBUK", "處理中");
         st_tone = ZVP_UI_TONE_AMBER;
     } else if (sh->state == ZVP_SHARE_ERR) {
         st_lbl = ZVP_TR("错误", "ERR", "Lỗi", "異常", "ผิดพลาด", "ERR", "錯誤");
@@ -952,15 +952,15 @@ void zvp_ui_share_subpage_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
     bool act = (sh->state == ZVP_SHARE_READY || sh->desired_enabled);
     zvp_ui_set_mini_btn_tone(s_sh.btn_toggle, act ? ZVP_UI_TONE_RED : ZVP_UI_TONE_AMBER);
     zvp_ui_set_label_if_changed(s_sh.lbl_toggle,
-                                act ? ZVP_TR("关闭", "Stop", "Tắt", "停止", "ปิด", "Henti", "關閉")
-                                    : ZVP_TR("开启", "Start", "Bật", "開始", "เปิด", "Mulai", "開啟"));
+                                act ? ZVP_TR("关闭", "Parar", "Tắt", "停止", "ปิด", "Henti", "關閉")
+                                    : ZVP_TR("开启", "Iniciar", "Bật", "開始", "เปิด", "Mulai", "開啟"));
 
     zvp_ui_set_label_if_changed(s_sh.lbl_status, sh->status_text);
 
     char mline[128];
     snprintf(mline, sizeof(mline),
              ZVP_TR("媒体 %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s",
-                    "Media %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s",
+                    "Medios %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s",
                     "Tệp %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s",
                     "メディア %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s",
                     "ไฟล์ %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s", "Media %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s", "媒體 %u (JPG %u / RAW %u / MP4 %u) · HTTP %uKB/s"),
@@ -972,14 +972,14 @@ void zvp_ui_share_subpage_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
     zvp_ui_set_label_if_changed(
         s_sh.lbl_wifi_mode_val,
         (sh->cfg.wifi_mode == ZVP_SHARE_WIFI_AP)
-            ? ZVP_TR("5G 热点 AP", "AP Hotspot", "Phát AP", "AP親機", "ฮอตสปอต AP", "Hotspot AP", "5G 熱點 AP")
-            : ZVP_TR("连路由器 STA", "STA Client", "Kết nối STA", "STA子機", "เชื่อมต่อ STA", "Klien STA", "連路由器 STA"));
+            ? ZVP_TR("5G 热点 AP", "Punto AP", "Phát AP", "AP親機", "ฮอตสปอต AP", "Hotspot AP", "5G 熱點 AP")
+            : ZVP_TR("连路由器 STA", "Cliente STA", "Kết nối STA", "STA子機", "เชื่อมต่อ STA", "Klien STA", "連路由器 STA"));
 
     zvp_ui_set_label_if_changed(
         s_sh.lbl_router_val,
         sh->cfg.sta_ssid[0]
             ? sh->cfg.sta_ssid
-            : ZVP_TR("点击选择 >", "Select >", "Chọn >", "選択 >", "เลือก >", "Pilih >", "點選選擇 >"));
+            : ZVP_TR("点击选择 >", "Elegir >", "Chọn >", "選択 >", "เลือก >", "Pilih >", "點選選擇 >"));
 
     char chb[32];
     if (sh->cfg.ap_channel == 149u) {
@@ -994,19 +994,19 @@ void zvp_ui_share_subpage_refresh(zvp_ui_t *ui, const zvp_runtime_t *rt)
     zvp_ui_set_label_if_changed(s_sh.lbl_channel_val, chb);
 
     zvp_ui_set_label_if_changed(s_sh.lbl_qr_val,
-                                ZVP_TR("扫码打开 >", "Show QR >", "Mở QR >", "表示 >", "แสดง QR >", "Lihat QR >", "掃碼開啟 >"));
+                                ZVP_TR("扫码打开 >", "Ver QR >", "Mở QR >", "表示 >", "แสดง QR >", "Lihat QR >", "掃碼開啟 >"));
 
     zvp_ui_set_m1_card_active(s_sh.btn_localsend, sh->cfg.localsend_enabled != 0u);
     char lsb[40];
     if (!sh->cfg.localsend_enabled) {
         snprintf(lsb, sizeof(lsb), "%s", ZVP_TR("已关闭", "OFF", "Tắt", "無効", "ปิด", "OFF", "已關閉"));
     } else if (sh->ls_running && sh->ls_peer_count > 0u) {
-        snprintf(lsb, sizeof(lsb), ZVP_TR("在线 %u 台", "%u peers", "%u thiết bị", "%u台接続", "%u เครื่อง", "%u peer", "線上 %u 臺"),
+        snprintf(lsb, sizeof(lsb), ZVP_TR("在线 %u 台", "%u eq.", "%u thiết bị", "%u台接続", "%u เครื่อง", "%u peer", "線上 %u 臺"),
                  (unsigned)sh->ls_peer_count);
     } else if (sh->ls_running) {
         snprintf(lsb, sizeof(lsb), "%s", ZVP_TR("监听 53317", "UDP 53317", "UDP 53317", "UDP 53317", "UDP 53317", "UDP 53317", "監聽 53317"));
     } else {
-        snprintf(lsb, sizeof(lsb), "%s", ZVP_TR("已启用", "Enabled", "Đã bật", "有効", "เปิด", "Aktif", "已啟用"));
+        snprintf(lsb, sizeof(lsb), "%s", ZVP_TR("已启用", "Activo", "Đã bật", "有効", "เปิด", "Aktif", "已啟用"));
     }
     zvp_ui_set_label_if_changed(s_sh.lbl_localsend_val, lsb);
 

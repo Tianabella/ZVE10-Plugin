@@ -212,7 +212,7 @@ void zvp_craw_init(zvp_craw_ctx_t *ctx, const zvp_craw_platform_ops_t *ops) {
     ctx->raw_fh = -1;
     ctx->wav_fh = -1;
     ctx->initialized = true;
-    set_status(ctx, 0, ZVP_TR("未开启 (安全旁路)", "OFF (Safe Bypass)", "Tắt (chế độ an toàn)", "OFF (Safe Bypass)", "OFF (Safe Bypass)", "OFF (Safe Bypass)", "未開啟 (安全旁路)"));
+    set_status(ctx, 0, ZVP_TR("未开启 (安全旁路)", "OFF (Bypass Seguro)", "Tắt (chế độ an toàn)", "OFF (Safe Bypass)", "OFF (Safe Bypass)", "OFF (Safe Bypass)", "未開啟 (安全旁路)"));
     craw_logf(ctx, "[craw_boot] build=v62");
 }
 
@@ -254,7 +254,7 @@ int zvp_craw_alloc_pool(zvp_craw_ctx_t *ctx) {
     }
 
     if (cnt == 0u) {
-        set_status(ctx, last_rc ? last_rc : -2, ZVP_TR("DMM 主池无可用块", "DMM primary pool busy", "Vùng nhớ DMM chính đang bận", "DMM primary pool busy", "DMM primary pool busy", "DMM primary pool busy", "DMM 主池無可用塊"));
+        set_status(ctx, last_rc ? last_rc : -2, ZVP_TR("DMM 主池无可用块", "Pool DMM principal ocupado", "Vùng nhớ DMM chính đang bận", "DMM primary pool busy", "DMM primary pool busy", "DMM primary pool busy", "DMM 主池無可用塊"));
         return -2;
     }
 
@@ -299,7 +299,7 @@ int zvp_craw_alloc_pool(zvp_craw_ctx_t *ctx) {
     }
 
     snprintf(ctx->status_msg, sizeof(ctx->status_msg),
-             ZVP_TR("DMM %.1f MiB (%u 块 / %u 帧槽)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u khối / %u ô)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u 塊 / %u 幀槽)"),
+             ZVP_TR("DMM %.1f MiB (%u 块 / %u 帧槽)", "DMM %.1f MiB (%u blq / %u)", "DMM %.1f MiB (%u khối / %u ô)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u blk / %u)", "DMM %.1f MiB (%u 塊 / %u 幀槽)"),
              (double)sum / 1048576.0, cnt, ctx->total_slots);
     ctx->last_err = 0;
     return 0;
@@ -338,14 +338,14 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
     for (size_t i = 0; i < sizeof(k_hook_slots) / sizeof(k_hook_slots[0]); ++i) {
         uint32_t pa = ZVP_AVCAM_VMA_TO_PA(k_hook_slots[i].slot_vma);
         if (ctx->ops.phys_read(pa, &cur_slots[i], sizeof(cur_slots[i])) != 0) {
-            set_status(ctx, -5, ZVP_TR("读取 av-cam VTable 失败", "Read av-cam VTable failed", "Lỗi đọc VTable av-cam", "Read av-cam VTable failed", "Read av-cam VTable failed", "Read av-cam VTable failed", "讀取 av-cam VTable 失敗"));
+            set_status(ctx, -5, ZVP_TR("读取 av-cam VTable 失败", "Error leer VTable av-cam", "Lỗi đọc VTable av-cam", "Read av-cam VTable failed", "Read av-cam VTable failed", "Read av-cam VTable failed", "讀取 av-cam VTable 失敗"));
             return -5;
         }
         if (is_our_tail_ptr(cur_slots[i])) {
             any_hooked = true;
         } else if (cur_slots[i] != k_hook_slots[i].expected_orig) {
             snprintf(ctx->status_msg, sizeof(ctx->status_msg),
-                     ZVP_TR("向量偏移不匹配 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "Sai vectơ 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "向量偏移不匹配 0x%08x=0x%08x"),
+                     ZVP_TR("向量偏移不匹配 0x%08x=0x%08x", "Vec no coincide 0x%08x=0x%08x", "Sai vectơ 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "Vec mismatch 0x%08x=0x%08x", "向量偏移不匹配 0x%08x=0x%08x"),
                      k_hook_slots[i].slot_vma, cur_slots[i]);
             ctx->last_err = -6;
             return -6;
@@ -356,14 +356,14 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
     for (size_t i = 0; i < ZVP_LIRO_EXT_COUNT; ++i) {
         uint32_t pa = ZVP_AVCAM_VMA_TO_PA(k_ext_hook_slots[i].slot_vma);
         if (ctx->ops.phys_read(pa, &cur_ext[i], sizeof(cur_ext[i])) != 0) {
-            set_status(ctx, -5, ZVP_TR("读取 av-cam 扩展 VTable 失败", "Read ext VTable failed", "Lỗi đọc VTable mở rộng", "Read ext VTable failed", "Read ext VTable failed", "Read ext VTable failed", "讀取 av-cam 擴充套件 VTable 失敗"));
+            set_status(ctx, -5, ZVP_TR("读取 av-cam 扩展 VTable 失败", "Error leer VTable ext", "Lỗi đọc VTable mở rộng", "Read ext VTable failed", "Read ext VTable failed", "Read ext VTable failed", "讀取 av-cam 擴充套件 VTable 失敗"));
             return -5;
         }
         if (is_our_tail_ptr(cur_ext[i])) {
             any_hooked = true;
         } else if (cur_ext[i] != k_ext_hook_slots[i].expected_orig) {
             snprintf(ctx->status_msg, sizeof(ctx->status_msg),
-                     ZVP_TR("扩展向量偏移不匹配 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "Sai vectơ mở rộng 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "擴充套件向量偏移不匹配 0x%08x=0x%08x"),
+                     ZVP_TR("扩展向量偏移不匹配 0x%08x=0x%08x", "Vec ext distinto 0x%08x=0x%08x", "Sai vectơ mở rộng 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "Ext vec mismatch 0x%08x=0x%08x", "擴充套件向量偏移不匹配 0x%08x=0x%08x"),
                      k_ext_hook_slots[i].slot_vma, cur_ext[i]);
             ctx->last_err = -6;
             return -6;
@@ -394,14 +394,14 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
 
     uint32_t existing_magic = 0u;
     if (ctx->ops.phys_read(ZVP_CRAW_SHM_PA, &existing_magic, sizeof(existing_magic)) != 0) {
-        set_status(ctx, -3, ZVP_TR("/dev/mem 读共享区失败", "/dev/mem SHM read failed", "Lỗi đọc SHM từ /dev/mem", "/dev/mem SHM read failed", "/dev/mem SHM read failed", "/dev/mem SHM read failed", "/dev/mem 讀共享區失敗"));
+        set_status(ctx, -3, ZVP_TR("/dev/mem 读共享区失败", "Error leer SHM /dev/mem", "Lỗi đọc SHM từ /dev/mem", "/dev/mem SHM read failed", "/dev/mem SHM read failed", "/dev/mem SHM read failed", "/dev/mem 讀共享區失敗"));
         return -3;
     }
 
     /* 仅当当前进程周期内已经挂钩且机器码完整、SHM 有效时复用既有 SHM */
     if (any_hooked && code_intact && existing_magic == ZVP_CRAW_SHM_MAGIC) {
         if (ctx->ops.phys_read(ZVP_CRAW_SHM_PA, &shm, sizeof(shm)) != 0) {
-            set_status(ctx, -4, ZVP_TR("读取已有 SHM 失败", "Read existing SHM failed", "Lỗi đọc SHM hiện có", "Read existing SHM failed", "Read existing SHM failed", "Read existing SHM failed", "讀取已有 SHM 失敗"));
+            set_status(ctx, -4, ZVP_TR("读取已有 SHM 失败", "Error leer SHM actual", "Lỗi đọc SHM hiện có", "Read existing SHM failed", "Read existing SHM failed", "Read existing SHM failed", "讀取已有 SHM 失敗"));
             return -4;
         }
     } else {
@@ -414,7 +414,7 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
         }
 
         if (ctx->ops.phys_write(ZVP_CRAW_CODE_PA, zvp_liro_blob_bytes, ZVP_LIRO_BLOB_SIZE) != 0) {
-            set_status(ctx, -7, ZVP_TR("写入 LIRO 尾洞代码失败", "Write LIRO blob failed", "Lỗi ghi LIRO", "Write LIRO blob failed", "Write LIRO blob failed", "Write LIRO blob failed", "寫入 LIRO 尾洞程式碼失敗"));
+            set_status(ctx, -7, ZVP_TR("写入 LIRO 尾洞代码失败", "Error escribir blob LIRO", "Lỗi ghi LIRO", "Write LIRO blob failed", "Write LIRO blob failed", "Write LIRO blob failed", "寫入 LIRO 尾洞程式碼失敗"));
             return -7;
         }
         for (uint32_t off = 0u; off < ZVP_LIRO_BLOB_SIZE; off += (uint32_t)sizeof(chunk)) {
@@ -423,7 +423,7 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
             memset(chunk, 0, take);
             if (ctx->ops.phys_read(ZVP_CRAW_CODE_PA + off, chunk, take) != 0 ||
                 memcmp(chunk, zvp_liro_blob_bytes + off, take) != 0) {
-                set_status(ctx, -7, ZVP_TR("回读校验 LIRO 尾洞代码失败", "Verify LIRO blob failed", "Lỗi xác minh LIRO", "Verify LIRO blob failed", "Verify LIRO blob failed", "Verify LIRO blob failed", "回讀校驗 LIRO 尾洞程式碼失敗"));
+                set_status(ctx, -7, ZVP_TR("回读校验 LIRO 尾洞代码失败", "Error verificar blob LIRO", "Lỗi xác minh LIRO", "Verify LIRO blob failed", "Verify LIRO blob failed", "Verify LIRO blob failed", "回讀校驗 LIRO 尾洞程式碼失敗"));
                 return -7;
             }
         }
@@ -456,7 +456,7 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
         shm.slot_count = ctx->total_slots;
     }
     if (ctx->ops.phys_write(ZVP_CRAW_SHM_PA, &shm, sizeof(shm)) != 0) {
-        set_status(ctx, -8, ZVP_TR("写入 SHM 控制块失败", "Write SHM ctrl failed", "Lỗi ghi điều khiển SHM", "Write SHM ctrl failed", "Write SHM ctrl failed", "Write SHM ctrl failed", "寫入 SHM 控制塊失敗"));
+        set_status(ctx, -8, ZVP_TR("写入 SHM 控制块失败", "Error escribir ctrl SHM", "Lỗi ghi điều khiển SHM", "Write SHM ctrl failed", "Write SHM ctrl failed", "Write SHM ctrl failed", "寫入 SHM 控制塊失敗"));
         return -8;
     }
 
@@ -464,7 +464,7 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
     zvp_liro_dispatch_header_t hdr;
     if (ctx->ops.phys_read(ZVP_CRAW_CODE_PA, &hdr, sizeof(hdr)) != 0 ||
         hdr.magic != ZVP_CRAW_SHM_MAGIC) {
-        set_status(ctx, -9, ZVP_TR("校验 LIRO 头部魔数失败", "Verify LIRO magic failed", "Sai mã nhận diện LIRO", "Verify LIRO magic failed", "Verify LIRO magic failed", "Verify LIRO magic failed", "校驗 LIRO 頭部魔數失敗"));
+        set_status(ctx, -9, ZVP_TR("校验 LIRO 头部魔数失败", "Error verificar firma LIRO", "Sai mã nhận diện LIRO", "Verify LIRO magic failed", "Verify LIRO magic failed", "Verify LIRO magic failed", "校驗 LIRO 頭部魔數失敗"));
         return -9;
     }
 
@@ -501,7 +501,7 @@ int zvp_craw_install_liro(zvp_craw_ctx_t *ctx) {
 
     ctx->shm_snap = shm;
     ctx->liro_installed = (mask != 0u);
-    set_status(ctx, 0, ZVP_TR("LIRO 尾洞已挂钩", "LIRO hooks installed", "Đã bật hook LIRO", "LIRO hooks installed", "LIRO hooks installed", "LIRO hooks installed", "LIRO 尾洞已掛鉤"));
+    set_status(ctx, 0, ZVP_TR("LIRO 尾洞已挂钩", "Hooks LIRO instalados", "Đã bật hook LIRO", "LIRO hooks installed", "LIRO hooks installed", "LIRO hooks installed", "LIRO 尾洞已掛鉤"));
     return 0;
 }
 
@@ -548,7 +548,7 @@ int zvp_craw_uninstall_liro(zvp_craw_ctx_t *ctx) {
 
     ctx->liro_installed = false;
     ctx->mode = ZVP_CRAW_LIRO_BYPASS;
-    set_status(ctx, 0, ZVP_TR("已卸载 LIRO 钩子并恢复原厂", "LIRO hooks uninstalled", "Đã gỡ hook LIRO", "LIRO hooks uninstalled", "LIRO hooks uninstalled", "LIRO hooks uninstalled", "已解除安裝 LIRO 鉤子並恢復原廠"));
+    set_status(ctx, 0, ZVP_TR("已卸载 LIRO 钩子并恢复原厂", "Hooks LIRO quitados", "Đã gỡ hook LIRO", "LIRO hooks uninstalled", "LIRO hooks uninstalled", "LIRO hooks uninstalled", "已解除安裝 LIRO 鉤子並恢復原廠"));
     return 0;
 }
 
@@ -565,7 +565,7 @@ int zvp_craw_set_mode(zvp_craw_ctx_t *ctx, zvp_craw_liro_mode_t mode) {
             uint32_t m = (uint32_t)ZVP_CRAW_LIRO_BYPASS;
             ctx->ops.phys_write(ZVP_CRAW_SHM_PA + offsetof(zvp_craw_shm_t, mode), &m, sizeof(m));
         }
-        set_status(ctx, 0, ZVP_TR("安全旁路 (Hooks 静默)", "Safe Bypass (Hooks idle)", "Chế độ an toàn (hook nghỉ)", "Safe Bypass (Hooks idle)", "Safe Bypass (Hooks idle)", "Safe Bypass (Hooks idle)", "安全旁路 (Hooks 靜默)"));
+        set_status(ctx, 0, ZVP_TR("安全旁路 (Hooks 静默)", "Bypass Seguro (Hooks pausa)", "Chế độ an toàn (hook nghỉ)", "Safe Bypass (Hooks idle)", "Safe Bypass (Hooks idle)", "Safe Bypass (Hooks idle)", "安全旁路 (Hooks 靜默)"));
         return 0;
     }
 
@@ -643,8 +643,8 @@ int zvp_craw_set_mode(zvp_craw_ctx_t *ctx, zvp_craw_liro_mode_t mode) {
         craw_logf(ctx, "[craw] set_mode: fsys_get_free_mb mb=%u", (unsigned)ctx->free_sd_mb);
     }
 
-    const char *msg = ZVP_TR("2K 16:9 cRAW 就绪", "2K 16:9 cRAW Ready", "2K cRAW 16:9 sẵn sàng", "2K 16:9 cRAW Ready", "2K 16:9 cRAW Ready", "2K 16:9 cRAW Ready", "2K 16:9 cRAW 就緒");
-    if (mode == ZVP_CRAW_LIRO_SPY_ONLY) msg = ZVP_TR("Spy 只读抓参激活", "Spy read-only active", "Đang theo dõi (chỉ đọc)", "Spy read-only active", "Spy read-only active", "Spy read-only active", "Spy 只讀抓參啟用");
+    const char *msg = ZVP_TR("2K 16:9 cRAW 就绪", "2K 16:9 cRAW Listo", "2K cRAW 16:9 sẵn sàng", "2K 16:9 cRAW Ready", "2K 16:9 cRAW Ready", "2K 16:9 cRAW Ready", "2K 16:9 cRAW 就緒");
+    if (mode == ZVP_CRAW_LIRO_SPY_ONLY) msg = ZVP_TR("Spy 只读抓参激活", "Modo solo lectura activo", "Đang theo dõi (chỉ đọc)", "Spy read-only active", "Spy read-only active", "Spy read-only active", "Spy 只讀抓參啟用");
     else if (mode == ZVP_CRAW_LIRO_RAW_W0) msg = ZVP_TR("W0 硬件cRAW(仅USB)", "W0 HW cRAW(USB)", "W0 HW cRAW(chỉ USB)", "W0 HW cRAW(USB)", "W0 HW cRAW(USB)", "W0 HW cRAW(USB)", "W0 硬體cRAW(僅USB)");
     set_status(ctx, 0, msg);
     return 0;
@@ -679,7 +679,7 @@ int zvp_craw_dump_test_snapshot(zvp_craw_ctx_t *ctx) {
         if (prc != 0) return prc;
     }
     if (ctx->block_count == 0u || ctx->blocks[0].size < ZVP_CRAW_DIRECT_ALIGN) {
-        set_status(ctx, -10, ZVP_TR("DMM 缓冲不可用", "DMM buffer unavail", "Thiếu bộ đệm DMM", "DMM buffer unavail", "DMM buffer unavail", "DMM buffer unavail", "DMM 緩衝不可用"));
+        set_status(ctx, -10, ZVP_TR("DMM 缓冲不可用", "Buffer DMM no disp.", "Thiếu bộ đệm DMM", "DMM buffer unavail", "DMM buffer unavail", "DMM buffer unavail", "DMM 緩衝不可用"));
         return -10;
     }
 
@@ -715,7 +715,7 @@ int zvp_craw_dump_test_snapshot(zvp_craw_ctx_t *ctx) {
     int fh = -1;
     int orc = ctx->ops.fsys_open_direct(raw_path, &fh);
     if (orc != 0 || fh < 0) {
-        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("Fsys_Open 失败 0x%08x", "Fsys_Open failed 0x%08x", "Lỗi Fsys_Open 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open 失敗 0x%08x"), (unsigned)orc);
+        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("Fsys_Open 失败 0x%08x", "Error Fsys_Open 0x%08x", "Lỗi Fsys_Open 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open failed 0x%08x", "Fsys_Open 失敗 0x%08x"), (unsigned)orc);
         ctx->last_err = orc;
         return orc ? orc : -11;
     }
@@ -727,7 +727,7 @@ int zvp_craw_dump_test_snapshot(zvp_craw_ctx_t *ctx) {
     (void)ctx->ops.fsys_close(fh);
 
     if (wrc != (int)dump_bytes) {
-        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("直写异常 0x%08x", "Direct write err 0x%08x", "Lỗi ghi trực tiếp 0x%08x", "Direct write err 0x%08x", "Direct write err 0x%08x", "Direct write err 0x%08x", "直寫異常 0x%08x"), (unsigned)wrc);
+        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("直写异常 0x%08x", "Err escritura dir 0x%08x", "Lỗi ghi trực tiếp 0x%08x", "Direct write err 0x%08x", "Direct write err 0x%08x", "Direct write err 0x%08x", "直寫異常 0x%08x"), (unsigned)wrc);
         ctx->last_err = wrc;
         return -12;
     }
@@ -1221,7 +1221,7 @@ int zvp_craw_drainer_step(zvp_craw_ctx_t *ctx) {
         if (shm.target_enc_type != 0u) ctx->enc_type = shm.target_enc_type;
 
         if (craw_ensure_stage_buffer(ctx) != 0) {
-            set_status(ctx, -10, ZVP_TR("DMM 暂存区不可用", "DMM stage unavail", "Thiếu bộ đệm tạm DMM", "DMM stage unavail", "DMM stage unavail", "DMM stage unavail", "DMM 暫存區不可用"));
+            set_status(ctx, -10, ZVP_TR("DMM 暂存区不可用", "Buffer DMM no disp.", "Thiếu bộ đệm tạm DMM", "DMM stage unavail", "DMM stage unavail", "DMM stage unavail", "DMM 暫存區不可用"));
             craw_logf(ctx, "[craw] drainer stage_buf unavail");
             return -10;
         }
@@ -1231,7 +1231,7 @@ int zvp_craw_drainer_step(zvp_craw_ctx_t *ctx) {
         int rfh = -1;
         int orc = ctx->ops.fsys_open_direct(raw_path, &rfh);
         if (orc != 0 || rfh < 0) {
-            snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("开RAW失败 0x%08x", "Open RAW failed 0x%08x", "Lỗi mở RAW 0x%08x", "Open RAW failed 0x%08x", "Open RAW failed 0x%08x", "Open RAW failed 0x%08x", "開RAW失敗 0x%08x"), (unsigned)orc);
+            snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("开RAW失败 0x%08x", "Error abrir RAW 0x%08x", "Lỗi mở RAW 0x%08x", "Open RAW failed 0x%08x", "Open RAW failed 0x%08x", "Open RAW failed 0x%08x", "開RAW失敗 0x%08x"), (unsigned)orc);
             craw_logf(ctx, "[craw] open %s failed rc=0x%08x fh=%d", raw_path, (unsigned)orc, rfh);
             ctx->last_err = orc ? orc : -11;
             return ctx->last_err;
@@ -1240,7 +1240,7 @@ int zvp_craw_drainer_step(zvp_craw_ctx_t *ctx) {
         craw_build_raw_hdr_page(ctx, 0u, 0u, ctx->scratch_page);
         if (craw_write_stage_hdr_page(ctx, rfh, ctx->scratch_page) != 0) {
             (void)ctx->ops.fsys_close(rfh);
-            set_status(ctx, -12, ZVP_TR("写RAW占位头失败", "Write RAW hdr failed", "Lỗi ghi đầu tệp RAW", "Write RAW hdr failed", "Write RAW hdr failed", "Write RAW hdr failed", "寫RAW佔位頭失敗"));
+            set_status(ctx, -12, ZVP_TR("写RAW占位头失败", "Error escribir cabec. RAW", "Lỗi ghi đầu tệp RAW", "Write RAW hdr failed", "Write RAW hdr failed", "Write RAW hdr failed", "寫RAW佔位頭失敗"));
             craw_logf(ctx, "[craw] write hdr %s failed", raw_path);
             return -12;
         }
@@ -1268,7 +1268,7 @@ int zvp_craw_drainer_step(zvp_craw_ctx_t *ctx) {
         ctx->wav_stage_used = 44u;
         memset(ctx->wav_first_page, 0, sizeof(ctx->wav_first_page));
         zvp_craw_build_wav_header(ctx->wav_first_page, 48000u, 2u, 16u, 0u);
-        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("正在录制 %s...", "Recording %s...", "Đang ghi %s...", "Recording %s...", "Recording %s...", "Recording %s...", "正在錄製 %s..."), raw_path);
+        snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("正在录制 %s...", "Grabando %s...", "Đang ghi %s...", "Recording %s...", "Recording %s...", "Recording %s...", "正在錄製 %s..."), raw_path);
     }
 
     /* 1. 排空环形物理池中的已写入帧 (支持最多 2 段回绕合并直写) */
@@ -1314,7 +1314,7 @@ int zvp_craw_drainer_step(zvp_craw_ctx_t *ctx) {
             ctx->last_err = 0;
             craw_dbg_trace(ctx, &shm, 0x21u, avail, (uint32_t)wr, new_rseq);
         } else {
-            snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("RAW写卡错 0x%08x", "RAW write err 0x%08x", "Lỗi ghi RAW 0x%08x", "RAW write err 0x%08x", "RAW write err 0x%08x", "RAW write err 0x%08x", "RAW寫卡錯 0x%08x"), (unsigned)wr);
+            snprintf(ctx->status_msg, sizeof(ctx->status_msg), ZVP_TR("RAW写卡错 0x%08x", "Error escribir RAW 0x%08x", "Lỗi ghi RAW 0x%08x", "RAW write err 0x%08x", "RAW write err 0x%08x", "RAW write err 0x%08x", "RAW寫卡錯 0x%08x"), (unsigned)wr);
             craw_logf(ctx, "[craw] write raw err wr=%d total=%u", wr, (unsigned)total_bytes);
             craw_dbg_trace(ctx, &shm, 0xEEu, avail, (uint32_t)wr, total_bytes);
             ctx->last_err = wr ? wr : -13;
