@@ -36,6 +36,7 @@ static zvp_aspect_ov_ctx_t s_asp_ov;
 static void trigger_aspect_toggle(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_ASPECT);
     zvp_aspect_set_enabled(&rt->aspect, !rt->aspect.enabled);
     zvp_aspect_recompute(&rt->aspect, zvp_input_is_ui_rotated_180(&rt->input));
     zvp_runtime_save_prefs();
@@ -48,6 +49,7 @@ static void trigger_aspect_toggle(zvp_runtime_t *rt, const char *src)
 static void trigger_aspect_select_preset(zvp_runtime_t *rt, uint8_t idx, const char *src)
 {
     if (!rt || idx >= ZVP_ASPECT_PRESET_COUNT) return;
+    zvp_ui_usage_hit(ZVP_USAGE_ASPECT);
     if (!rt->aspect.enabled) {
         zvp_aspect_set_enabled(&rt->aspect, true);
     }

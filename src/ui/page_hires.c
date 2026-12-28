@@ -310,6 +310,7 @@ static void trigger_hires_select_mode(zvp_runtime_t *rt, zvp_hires_mode_t mode, 
     }
     int rc = zvp_hires_set_mode(&rt->hires, mode);
     if (rc == 0) {
+        zvp_ui_usage_hit(ZVP_USAGE_HIRES);
         ui_sync_camera_movie_spec(rt);
         zvp_runtime_save_prefs();
     }
@@ -336,6 +337,7 @@ static void trigger_binning_combo_apply(zvp_runtime_t *rt, uint8_t fps,
         zvp_ui_refresh(&rt->ui);
         return;
     }
+    zvp_ui_usage_hit(ZVP_USAGE_HIRES);
     ui_sync_camera_movie_spec(rt);
     zvp_runtime_save_prefs();
     zvp_logf("[binning] select(%s) -> og=%u hires=%u", src ? src : "?",
@@ -599,6 +601,7 @@ static uint8_t raw14_bit_ro(const zvp_raw14_config_t *cfg, uint8_t row)
 static void raw14_set_enabled(zvp_runtime_t *rt, bool enable, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_RAW_BITS);
     rt->raw14.enabled = enable ? 1u : 0u;
     if (enable) {
         (void)zvp_raw14_patch_apply(&rt->raw14);
@@ -735,6 +738,7 @@ static void on_vmeta_badge_clicked(lv_event_t *e)
     if (!rt) return;
     zvp_ui_set_focus_obj(&rt->ui, s_img.card_vmeta);
     bool on = zvp_video_meta_toggle(&rt->video_meta);
+    zvp_ui_usage_hit(ZVP_USAGE_META);
     zvp_logf("[vmeta] bento_badge -> enabled=%d", on ? 1 : 0);
     zvp_ui_refresh(&rt->ui);
 }
@@ -757,6 +761,7 @@ static void on_flog_card_clicked(lv_event_t *e)
 static void awb_toggle_opt(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_AWB_OPT);
     bool want = !rt->awb_opt_enabled;
     bool ok = want ? zvp_awb_patch_apply() : zvp_awb_patch_restore();
     if (ok) {
@@ -785,6 +790,7 @@ static void on_awb_card_clicked(lv_event_t *e)
 static void reclock_cycle_ui(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_RECLOCK);
     zvp_rec_lock_mode_t next = zvp_rec_lock_cycle_mode(&rt->rec_lock, zvp_monotonic_ms());
     zvp_logf("[reclock] %s -> mode=%u", src ? src : "ui", (unsigned)next);
     zvp_ui_refresh(&rt->ui);

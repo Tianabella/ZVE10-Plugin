@@ -709,12 +709,14 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
             return;
         case ZVP_FAV_RECLOCK:
 #if ZVP_FEAT_REC_LOCK
+            zvp_ui_usage_hit(ZVP_USAGE_RECLOCK);
             (void)zvp_rec_lock_cycle_mode(&rt->rec_lock, zvp_monotonic_ms());
             zvp_runtime_save_prefs();
 #endif
             break;
         case ZVP_FAV_FALSE_COLOR:
 #if ZVP_FEAT_COLOR_CAL
+            zvp_ui_usage_hit(ZVP_USAGE_FALSE_COLOR);
             (void)zvp_color_cal_set_false_color(&rt->color_cal, !rt->color_cal.false_color, true, zvp_monotonic_ms());
 #endif
             break;
@@ -730,21 +732,25 @@ static void fav_trigger_slot(zvp_ui_t *ui, zvp_runtime_t *rt, int idx)
             return;
         case ZVP_FAV_META:
 #if ZVP_FEAT_VIDEO_META
+            zvp_ui_usage_hit(ZVP_USAGE_META);
             (void)zvp_video_meta_toggle(&rt->video_meta);
 #endif
             break;
         case ZVP_FAV_PB_FOCUS:
 #if ZVP_FEAT_PB_FOCUS
+            zvp_ui_usage_hit(ZVP_USAGE_PB_FOCUS);
             rt->pb_focus_enabled = !rt->pb_focus_enabled;
             zvp_pb_focus_set_enabled(rt->pb_focus_enabled);
             zvp_runtime_save_prefs();
 #endif
             break;
         case ZVP_FAV_SKIP_SQ:
+            zvp_ui_usage_hit(ZVP_USAGE_SKIP_SQ);
             zvp_input_set_skip_sq_enabled(&rt->input, !rt->input.skip_sq_enabled);
             zvp_runtime_save_prefs();
             break;
         case ZVP_FAV_TEMP:
+            zvp_ui_usage_hit(ZVP_USAGE_TEMP);
             rt->temp_display_enabled = !rt->temp_display_enabled;
             zvp_runtime_save_prefs();
             zvp_ui_sync_overlay(ui);

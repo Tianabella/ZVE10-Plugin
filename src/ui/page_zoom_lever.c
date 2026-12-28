@@ -164,6 +164,7 @@ static void trigger_c1_mode_toggle(zvp_runtime_t *rt, const char *src)
 static void trigger_skip_sq_toggle(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_SKIP_SQ);
     bool next = !rt->input.skip_sq_enabled;
     zvp_input_set_skip_sq_enabled(&rt->input, next);
     zvp_runtime_save_prefs();

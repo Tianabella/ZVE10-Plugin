@@ -398,6 +398,29 @@ void zvp_ui_display_open_cal(zvp_ui_t *ui);
 void zvp_ui_display_open_aspect(zvp_ui_t *ui);
 #endif
 
+typedef enum {
+    ZVP_USAGE_LUT_DRAWER = 0,
+    ZVP_USAGE_HIRES,
+    ZVP_USAGE_RECLOCK,
+    ZVP_USAGE_FALSE_COLOR,
+    ZVP_USAGE_ASPECT,
+    ZVP_USAGE_DEXP,
+    ZVP_USAGE_META,
+    ZVP_USAGE_PB_FOCUS,
+    ZVP_USAGE_SKIP_SQ,
+    ZVP_USAGE_TEMP,
+    ZVP_USAGE_MON_LUT,
+    ZVP_USAGE_CAL_LCD,
+    ZVP_USAGE_PALETTE,
+    ZVP_USAGE_RAW_BITS,
+    ZVP_USAGE_AWB_OPT,
+    ZVP_USAGE_AUTO_FLIP,
+    ZVP_USAGE_COUNT
+} zvp_usage_feat_t;
+
+void zvp_ui_usage_hit(zvp_usage_feat_t feat);
+void zvp_ui_usage_flush(void);
+
 #ifdef __cplusplus
 }
 #endif

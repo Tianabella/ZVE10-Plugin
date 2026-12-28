@@ -270,6 +270,7 @@ static void display_exit_workbench(zvp_ui_t *ui)
 static void trigger_cal_toggle_enable(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_CAL_LCD);
     int rc = zvp_color_cal_set_enabled(&rt->color_cal, !rt->color_cal.enabled,
                                        true, zvp_monotonic_ms());
     zvp_logf("[cal] enable(%s) -> %d rc=%d", src ? src : "?",
@@ -396,12 +397,14 @@ static void on_mon_picker_item_clicked(lv_event_t *e)
     zvp_runtime_t *rt = zvp_runtime_get();
     if (!rt || (int)idx > ZVP_MON_PICKER_FC_IDX) return;
     if ((int)idx == ZVP_MON_PICKER_FC_IDX) {
+        zvp_ui_usage_hit(ZVP_USAGE_FALSE_COLOR);
         bool next = !rt->color_cal.false_color;
         (void)zvp_color_cal_set_false_color(&rt->color_cal, next, true, zvp_monotonic_ms());
         zvp_logf("[cal] false_color -> %d (%s)", next ? 1 : 0, next ? "on" : "off");
         display_enter_mode(&rt->ui, ZVP_DISP_MODE_BENTO);
         return;
     }
+    zvp_ui_usage_hit(ZVP_USAGE_MON_LUT);
     (void)zvp_color_cal_set_monitor_lut(&rt->color_cal, idx, true, zvp_monotonic_ms());
     zvp_logf("[cal] monitor_lut -> %u (%s)", (unsigned)idx,
              zvp_cal_monitor_label(idx, true));
@@ -445,6 +448,7 @@ static void on_card_pbfocus_clicked(lv_event_t *e)
     if (!rt) return;
     zvp_ui_set_focus_obj(&rt->ui, s_disp.card_pbfocus);
     rt->pb_focus_enabled = !rt->pb_focus_enabled;
+    zvp_ui_usage_hit(ZVP_USAGE_PB_FOCUS);
     zvp_pb_focus_set_enabled(rt->pb_focus_enabled);
     zvp_runtime_save_prefs();
     zvp_logf("[pbf] toggle(display_bento) -> %d", rt->pb_focus_enabled ? 1 : 0);

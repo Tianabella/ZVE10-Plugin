@@ -733,3 +733,113 @@ void zvp_ui_ruler_update(zvp_ui_ruler_t *r,
         zvp_ui_set_hidden_if_changed(r->zero_dot, true);
     }
 }
+
+/* ============================================================================
+ * Rastreador ligero de uso por funcion (0 I/O en vivo; exporta B:/ZVP/USO.CSV)
+ * ========================================================================== */
+#include <sys/stat.h>
+#if !defined(ZVP_HOST_TEST)
+#include "../hal/zvp_hal.h"
+#endif
+
+#define ZVP_USAGE_BIN_PATH  "/setting/zvp/usage_stats.bin"
+#define ZVP_USAGE_SD_DIR    "B:/ZVP"
+#define ZVP_USAGE_SD_CSV    "B:/ZVP/USO.CSV"
+#define ZVP_USAGE_MAGIC     0x5553505Au /* 'ZPSU' */
+
+typedef struct {
+    uint32_t magic;
+    uint32_t version;
+    uint32_t counts[ZVP_USAGE_COUNT];
+} zvp_usage_disk_t;
+
+static struct {
+    bool     loaded;
+    bool     dirty;
+    uint32_t counts[ZVP_USAGE_COUNT];
+} s_usage;
+
+static const char *const k_usage_names[ZVP_USAGE_COUNT] = {
+    "Cajon LUT",
+    "Muestreo Video",
+    "Bloqueo Rec",
+    "Falso Color",
+    "Aspecto",
+    "Doble Exp",
+    "Metadatos",
+    "Cuadro Foco",
+    "Saltar S&Q",
+    "Temperatura",
+    "Monitor LUT",
+    "Calib. LCD",
+    "Panel Color",
+    "Bits RAW",
+    "Mejora AWB",
+    "Auto Giro 180",
+};
+
+static void usage_load_once(void)
+{
+    if (s_usage.loaded) return;
+    s_usage.loaded = true;
+    FILE *f = fopen(ZVP_USAGE_BIN_PATH, "rb");
+    if (!f) return;
+    zvp_usage_disk_t disk;
+    size_t n = fread(&disk, 1, sizeof(disk), f);
+    fclose(f);
+    if (n == sizeof(disk) && disk.magic == ZVP_USAGE_MAGIC && disk.version == 1u) {
+        memcpy(s_usage.counts, disk.counts, sizeof(s_usage.counts));
+    }
+}
+
+void zvp_ui_usage_hit(zvp_usage_feat_t feat)
+{
+    if ((uint32_t)feat >= (uint32_t)ZVP_USAGE_COUNT) return;
+    usage_load_once();
+    s_usage.counts[(uint32_t)feat]++;
+    s_usage.dirty = true;
+}
+
+void zvp_ui_usage_flush(void)
+{
+    if (!s_usage.dirty) return;
+    s_usage.dirty = false;
+
+    (void)mkdir("/setting/zvp", 0755);
+    zvp_usage_disk_t disk;
+    memset(&disk, 0, sizeof(disk));
+    disk.magic = ZVP_USAGE_MAGIC;
+    disk.version = 1u;
+    memcpy(disk.counts, s_usage.counts, sizeof(disk.counts));
+    FILE *f = fopen(ZVP_USAGE_BIN_PATH, "wb");
+    if (f) {
+        (void)fwrite(&disk, 1, sizeof(disk), f);
+        fclose(f);
+    }
+
+#if !defined(ZVP_HOST_TEST)
+    /* Ordenar descendente por usos para lectura directa en Mac/Excel */
+    uint8_t ord[ZVP_USAGE_COUNT];
+    for (uint8_t i = 0u; i < (uint8_t)ZVP_USAGE_COUNT; ++i) ord[i] = i;
+    for (uint8_t i = 0u; i < (uint8_t)ZVP_USAGE_COUNT; ++i) {
+        for (uint8_t j = (uint8_t)(i + 1u); j < (uint8_t)ZVP_USAGE_COUNT; ++j) {
+            if (s_usage.counts[ord[j]] > s_usage.counts[ord[i]]) {
+                uint8_t tmp = ord[i];
+                ord[i] = ord[j];
+                ord[j] = tmp;
+            }
+        }
+    }
+    char csv[768];
+    int pos = snprintf(csv, sizeof(csv), "funcion,usos\n");
+    for (uint8_t i = 0u; i < (uint8_t)ZVP_USAGE_COUNT && pos > 0 && (size_t)pos < sizeof(csv) - 32u; ++i) {
+        uint8_t idx = ord[i];
+        int w = snprintf(csv + pos, sizeof(csv) - (size_t)pos, "%s,%u\n",
+                         k_usage_names[idx], (unsigned)s_usage.counts[idx]);
+        if (w > 0) pos += w;
+    }
+    if (pos > 0) {
+        (void)zvp_hal_write_sd_file(ZVP_USAGE_SD_DIR, ZVP_USAGE_SD_CSV, csv, (size_t)pos);
+    }
+#endif
+}

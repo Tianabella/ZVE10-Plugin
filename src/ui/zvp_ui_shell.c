@@ -975,6 +975,7 @@ void zvp_ui_set_visible(zvp_ui_t *ui, bool visible)
     }
     zvp_runtime_t *rt = zvp_runtime_get();
     if (!visible && ui->built) {
+        zvp_ui_usage_flush();
         if (ui->active_page < ZVP_PAGE_COUNT && k_page_ops[ui->active_page] &&
             k_page_ops[ui->active_page]->on_leave) {
             k_page_ops[ui->active_page]->on_leave(ui, rt);

@@ -601,6 +601,7 @@ void zvp_ui_toggle_palette(zvp_ui_t *ui, const char *src)
     (void)ui;
     zvp_runtime_t *rt = zvp_runtime_get();
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_PALETTE);
     bool next = !rt->palette.enabled;
     zvp_palette_set_enabled(&rt->palette, next);
     if (!next) {

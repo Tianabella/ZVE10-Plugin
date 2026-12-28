@@ -462,6 +462,7 @@ void zvp_ui_lut_trigger_preview_slot(zvp_runtime_t *rt, uint32_t sel, bool flush
     rc = zvp_lut_select_slot(&rt->lut, sel, flush_now, true);
 #endif
     if (rc == 0 && sel > 0u) {
+        zvp_ui_usage_hit(ZVP_USAGE_LUT_DRAWER);
         rt->lut_last_nonzero_sel = sel;
         /* Auto-apagar Picture Profile (HLG/S-Log) al activar un LUT para evitar doble curva */
         int cur_pp = 0;
@@ -490,6 +491,7 @@ static void close_drawer(zvp_runtime_t *rt, const char *src)
     s_drw.top_expanded = false;
     s_drw.peeking = false;
     (void)zvp_lut_flush_pending_cfg(&rt->lut);
+    zvp_ui_usage_flush();
     rt->lut_cfg_dirty_ms = 0u;
     if (rt->lvgl.initialized && rt->lvgl.indev_touch) {
         lv_indev_reset(rt->lvgl.indev_touch, NULL);
@@ -1478,7 +1480,7 @@ void zvp_ui_overlay_lut_drawer_refresh(zvp_ui_t *ui, zvp_runtime_t *rt)
     if (show_fav_float) {
         bool is_fav = zvp_lut_is_favorite(&rt->lut, cur_sel);
         zvp_ui_set_label_if_changed(s_drw.lbl_fav_txt,
-                                    is_fav ? ZVP_TR("已藏", "Guardado", "Đã lưu", "登録済", "บันทึกแล้ว", "Tersmpn", "已藏")
+                                    is_fav ? ZVP_TR("已藏", "En Fav", "Đã lưu", "登録済", "บันทึกแล้ว", "Tersmpn", "已藏")
                                            : ZVP_TR("收藏", "Fav", "Lưu", "お気に入り", "โปรด", "Fav", "收藏"));
         lv_color_t fc = is_fav ? ZVP_COLOR_FOCUS_AMBER : ZVP_COLOR_TEXT_SUB_B1;
         zvp_ui_set_text_color_if_changed(s_drw.lbl_fav_ico, fc);

@@ -39,6 +39,7 @@ static zvp_sys_ui_ctx_t s_sys;
 static void trigger_auto_flip_toggle(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_AUTO_FLIP);
     zvp_input_set_auto_flip(&rt->input, !rt->input.auto_flip);
     zvp_runtime_save_prefs();
     zvp_logf("ui auto_flip(%s) -> %d", src ? src : "?", rt->input.auto_flip ? 1 : 0);
@@ -61,6 +62,7 @@ static void trigger_wifi5g_toggle(zvp_runtime_t *rt, const char *src)
 static void trigger_temp_toggle(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_TEMP);
     rt->temp_display_enabled = !rt->temp_display_enabled;
     zvp_runtime_save_prefs();
     zvp_logf("ui temp_overlay(%s) -> %d", src ? src : "?", rt->temp_display_enabled ? 1 : 0);

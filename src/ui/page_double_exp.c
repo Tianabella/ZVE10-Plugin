@@ -101,6 +101,7 @@ static void dexp_cycle_config(zvp_runtime_t *rt, uint32_t row, int delta, const 
 void zvp_ui_dexp_toggle_arm(zvp_runtime_t *rt, const char *src)
 {
     if (!rt) return;
+    zvp_ui_usage_hit(ZVP_USAGE_DEXP);
     if (zvp_dexp_is_active(&rt->dexp)) {
         (void)zvp_dexp_cancel(&rt->dexp, ZVP_DEXP_ERR_CANCELED);
         zvp_logf("[dexp] disarmed by %s", src ? src : "?");
